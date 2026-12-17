@@ -134,7 +134,7 @@ function renderOrders(){
   $("oall").textContent=allArm?"Tekan lagi untuk padam "+open.length+" pesanan":"Padam semua pesanan belum siap ("+open.length+")";
   const dn=Object.values(OD).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
   $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
-  $("dlist").innerHTML=dn.map(o=>`<div class="day"><span>${esc(o.name)}</span><span>RM${sum(qs(o)).r}</span></div>`).join("");
+  $("dlist").innerHTML=dn.map(o=>`<div class="oc"><div class="oh"><b><span>${esc(o.name)}</span><span>RM${sum(qs(o)).r}</span></b><small>${esc(lbl(o))}</small></div><div class="ob"><div class="acts"><button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button></div></div></div>`).join("");
 }
 function render(){
   $("d").value=cur;
@@ -201,7 +201,7 @@ $("olist").onclick=e=>{
   if(d.f){
     const o=OO[d.f];if(!o)return;const a=qs(o);
     if(!sum(a).u){$("omsg").textContent="Pesanan kosong. Tambah item dulu.";setTimeout(()=>{$("omsg").textContent=""},3000);return}
-    const w=writeBatch(db);w.update(oref(d.f),{status:"done",doneAt:Date.now()});
+    const w=writeBatch(db);w.update(oref(d.f),{status:"done",doneAt:Date.now(),doneDate:todayIso()});
     const inc={};a.forEach((n,i)=>{if(n)inc["p"+i]=increment(n)});
     w.set(ref(todayIso()),inc,{merge:true});w.commit();if(act===d.f)act=null;
   }
@@ -210,6 +210,15 @@ $("oall").onclick=()=>{
   if(!code)return;
   if(!allArm){allArm=true;renderOrders();setTimeout(()=>{if(allArm){allArm=false;renderOrders()}},3000);return}
   allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit();act=null;renderOrders();
+};
+$("dlist").onclick=e=>{
+  const b=e.target.closest("button");if(!b||!code||!b.dataset.r)return;
+  const o=OD[b.dataset.r];if(!o)return;
+  const a=qs(o),w=writeBatch(db),dec={};
+  w.update(oref(o.id),{status:"open",doneAt:null});
+  a.forEach((n,i)=>{if(n)dec["p"+i]=increment(-n)});
+  w.set(ref(o.doneDate||o.date),dec,{merge:true});
+  w.commit();act=o.id;
 };
 $("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
 $("list").onclick=e=>{
@@ -232,5 +241,3 @@ $("m").value=cur.slice(0,7);$("m").onchange=renderMonth;
 connect();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
-</body>
-</html>
