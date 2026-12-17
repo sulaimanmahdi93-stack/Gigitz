@@ -411,12 +411,92 @@ $("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
 }
 
 /* SAMBUNGAN FIREBASE */
+/* MASUK KOD KEDAI */
+   
 function connect(){
 
 if(unsubOrders){
 unsubOrders();
 unsubOrders=null;
 }
+
+if(unsubDays){
+unsubDays();
+unsubDays=null;
+}
+
+OO={};
+ALL={};
+D={};
+
+render();
+renderOrders();
+
+if(!code){
+$("gate").classList.remove("hide");
+$("st").textContent="Belum disambungkan";
+return;
+}
+
+$("gate").classList.add("hide");
+$("st").textContent="Menyambung…";
+
+// BACA REKOD LAMA
+const dc=collection(db,"shops",code,"days");
+
+unsubDays=onSnapshot(dc,s=>{
+
+D={};
+
+s.forEach(x=>{
+const v=x.data();
+
+D[x.id]=P.map((_,i)=>
+Math.max(0,Number(v["p"+i]||0))
+);
+});
+
+render();
+
+if(inMonth)renderMonth();
+
+},e=>{
+bad(e);
+});
+
+// BACA PESANAN BAHARU
+const oc=collection(db,"shops",code,"orders");
+
+unsubOrders=onSnapshot(oc,s=>{
+
+ALL={};
+OO={};
+
+s.forEach(x=>{
+const o={id:x.id,...x.data()};
+
+ALL[x.id]=o;
+
+if(o.status==="open"){
+OO[x.id]=o;
+}
+});
+
+$("st").textContent=s.metadata.fromCache
+?"v9 · Offline, akan sync nanti"
+:"v9 · Tersambung";
+
+render();
+renderOrders();
+
+if(inMonth)renderMonth();
+
+},e=>{
+bad(e);
+});
+
+}
+
 
 if(unsubDays){
 unsubDays();
@@ -701,10 +781,17 @@ act=o.id;
 
 /* TUKAR KOD KEDAI */
 $("chg").onclick=()=>{
+
 if(unsubOrders){
 unsubOrders();
 unsubOrders=null;
 }
+
+if(unsubDays){
+unsubDays();
+unsubDays=null;
+}
+
 
 if(unsubDays){
 unsubDays();
