@@ -337,6 +337,7 @@ $("dlist").innerHTML=dn.map(o=>`
 `).join("");
 }
 
+
 /* LAPORAN BULANAN */
 function renderMonth(){
 
@@ -345,12 +346,10 @@ let U=0,R=0,h="";
 
 const dates=new Set();
 
-// Tarikh daripada rekod lama
 Object.keys(D).forEach(d=>{
 if(d.startsWith(m))dates.add(d);
 });
 
-// Tarikh daripada pesanan selesai
 doneOrders().forEach(o=>{
 const d=orderDate(o);
 if(d&&d.startsWith(m))dates.add(d);
@@ -376,41 +375,90 @@ h+=`
 $("mu").textContent=U+" unit";
 $("mr").textContent="RM"+R;
 $("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
-}
-const m=$("m").value;
-let U=0,R=0,h="";
 
-const groups={};
-
-doneOrders().forEach(o=>{
-const d=orderDate(o);
-if(!d||!d.startsWith(m))return;
-
-if(!groups[d])groups[d]=P.map(()=>0);
-
-qs(o).forEach((n,i)=>groups[d][i]+=n);
-});
-
-Object.keys(groups).sort().forEach(k=>{
-const t=sum(groups[k]);
-if(!t.u)return;
-
-U+=t.u;
-R+=t.r;
-
-h+=`
-<div class="day">
-<span>${k.slice(8)}/${k.slice(5,7)}</span>
-<span>${t.u} unit · RM${t.r}</span>
-</div>`;
-});
-
-$("mu").textContent=U+" unit";
-$("mr").textContent="RM"+R;
-$("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
 }
 
 /* SAMBUNGAN FIREBASE */
+function connect(){
+
+if(unsubOrders){
+unsubOrders();
+unsubOrders=null;
+}
+
+if(unsubDays){
+unsubDays();
+unsubDays=null;
+}
+
+OO={};
+ALL={};
+D={};
+
+render();
+renderOrders();
+
+if(!code){
+$("gate").classList.remove("hide");
+$("st").textContent="Belum disambungkan";
+return;
+}
+
+$("gate").classList.add("hide");
+$("st").textContent="Menyambung…";
+
+// BACA REKOD LAMA
+const dc=collection(db,"shops",code,"days");
+
+unsubDays=onSnapshot(dc,s=>{
+
+D={};
+
+s.forEach(x=>{
+const v=x.data();
+
+D[x.id]=P.map((_,i)=>
+Math.max(0,Number(v["p"+i]||0))
+);
+});
+
+render();
+
+if(inMonth)renderMonth();
+
+},bad);
+
+// BACA PESANAN BAHARU
+const oc=collection(db,"shops",code,"orders");
+
+unsubOrders=onSnapshot(oc,s=>{
+
+ALL={};
+OO={};
+
+s.forEach(x=>{
+const o={id:x.id,...x.data()};
+
+ALL[x.id]=o;
+
+if(o.status==="open"){
+OO[x.id]=o;
+}
+});
+
+$("st").textContent=s.metadata.fromCache
+?"v9 · Offline, akan sync nanti"
+:"v9 · Tersambung";
+
+render();
+renderOrders();
+
+if(inMonth)renderMonth();
+
+},bad);
+
+}
+
 /* MASUK KOD KEDAI */
    
 function connect(){
@@ -786,12 +834,6 @@ if(unsubOrders){
 unsubOrders();
 unsubOrders=null;
 }
-
-if(unsubDays){
-unsubDays();
-unsubDays=null;
-}
-
 
 if(unsubDays){
 unsubDays();
