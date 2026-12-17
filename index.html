@@ -119,6 +119,7 @@ const sum=a=>({u:a.reduce((s,n)=>s+n,0),r:a.reduce((s,n,i)=>s+n*P[i][1],0)});
 const ref=d=>doc(db,"shops",code,"days",d);
 const oref=id=>doc(db,"shops",code,"orders",id);
 const todayIso=()=>iso(new Date());
+const bad=e=>{const m="Ralat: "+((e&&(e.code||e.message))||e);$("st").textContent=m;$("omsg").textContent=m};
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let OO={},OD={},act=null,uo=null,ud=null,cancelId=null,clrId=null,allArm=false;
 const qs=o=>P.map((_,i)=>o["p"+i]||0);
@@ -161,7 +162,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};
     s.forEach(x=>{const v=x.data();D[x.id]=P.map((_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"Offline, akan sync nanti":"Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v7 · Offline, akan sync nanti":"v7 · Tersambung";
     if(s.empty&&!s.metadata.fromCache&&!ls.get("gigitz-seed-"+code)){
       ls.set("gigitz-seed-"+code,"1");
       for(const k in SEED){const o={};SEED[k].forEach((n,i)=>o["p"+i]=n);setDoc(ref(k),o)}
@@ -169,8 +170,8 @@ function connect(){
     render();if(inMonth)renderMonth();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   const oc=collection(db,"shops",code,"orders");
-  uo=onSnapshot(query(oc,where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},()=>{});
-  ud=onSnapshot(query(oc,where("date","==",todayIso())),s=>{OD={};s.forEach(x=>{const v=x.data();if(v.status==="done")OD[x.id]={id:x.id,...v}});renderOrders()},()=>{});
+  uo=onSnapshot(query(oc,where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
+  ud=onSnapshot(query(oc,where("date","==",todayIso())),s=>{OD={};s.forEach(x=>{const v=x.data();if(v.status==="done")OD[x.id]={id:x.id,...v}});renderOrders()},bad);
 }
 $("go").onclick=()=>{
   const c=$("kod").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
@@ -183,16 +184,16 @@ $("nb").onclick=()=>{
   const name=$("nm").value.trim()||"Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
   const r=doc(collection(db,"shops",code,"orders"));
   const o={name,status:"open",date:todayIso(),createdAt:Date.now()};P.forEach((_,i)=>o["p"+i]=0);
-  setDoc(r,o);act=r.id;$("nm").value="";
+  setDoc(r,o).catch(bad);act=r.id;$("nm").value="";
 };
 $("olist").onclick=e=>{
   const b=e.target.closest("button");if(!b||!code)return;
   const d=b.dataset;
   if(d.h){act=act===d.h?null:d.h;cancelId=null;clrId=null;renderOrders();return}
-  if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true});return}
+  if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true}).catch(bad);return}
   if(d.z){
     if(clrId!==d.z){clrId=d.z;renderOrders();setTimeout(()=>{if(clrId===d.z){clrId=null;renderOrders()}},3000);return}
-    clrId=null;const z={};P.forEach((_,i)=>z["p"+i]=0);setDoc(oref(d.z),z,{merge:true});renderOrders();return
+    clrId=null;const z={};P.forEach((_,i)=>z["p"+i]=0);setDoc(oref(d.z),z,{merge:true}).catch(bad);renderOrders();return
   }
   if(d.c){
     if(cancelId!==d.c){cancelId=d.c;renderOrders();setTimeout(()=>{if(cancelId===d.c){cancelId=null;renderOrders()}},3000);return}
@@ -203,13 +204,13 @@ $("olist").onclick=e=>{
     if(!sum(a).u){$("omsg").textContent="Pesanan kosong. Tambah item dulu.";setTimeout(()=>{$("omsg").textContent=""},3000);return}
     const w=writeBatch(db);w.update(oref(d.f),{status:"done",doneAt:Date.now(),doneDate:todayIso()});
     const inc={};a.forEach((n,i)=>{if(n)inc["p"+i]=increment(n)});
-    w.set(ref(todayIso()),inc,{merge:true});w.commit();if(act===d.f)act=null;
+    w.set(ref(todayIso()),inc,{merge:true});w.commit().catch(bad);if(act===d.f)act=null;
   }
 };
 $("oall").onclick=()=>{
   if(!code)return;
   if(!allArm){allArm=true;renderOrders();setTimeout(()=>{if(allArm){allArm=false;renderOrders()}},3000);return}
-  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit();act=null;renderOrders();
+  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit().catch(bad);act=null;renderOrders();
 };
 $("dlist").onclick=e=>{
   const b=e.target.closest("button");if(!b||!code||!b.dataset.r)return;
@@ -218,7 +219,7 @@ $("dlist").onclick=e=>{
   w.update(oref(o.id),{status:"open",doneAt:null});
   a.forEach((n,i)=>{if(n)dec["p"+i]=increment(-n)});
   w.set(ref(o.doneDate||o.date),dec,{merge:true});
-  w.commit();act=o.id;
+  w.commit().catch(bad);act=o.id;
 };
 $("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
 $("list").onclick=e=>{
@@ -241,3 +242,5 @@ $("m").value=cur.slice(0,7);$("m").onchange=renderMonth;
 connect();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
+</body>
+</html>
