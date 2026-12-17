@@ -1,246 +1,555 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-<meta charset="utf-8">
-<title>Gigitz Jualan</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f3a2b">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
-<style>
-:root{--bg:#f4f5f1;--card:#fff;--ink:#1b2a21;--mute:#667269;--line:#dde1d9;--brand:#1f3a2b;--on-brand:#fff;--gold:#f2b705;--on-gold:#2a2000;--red:#c8372d}
-@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#eef2ec;--mute:#9aa89d;--line:#2b3a30;--brand:#2c5a41}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;max-width:520px;margin-inline:auto;padding-bottom:40px}
-header{background:var(--brand);color:var(--on-brand);padding:18px 16px 16px;border-radius:0 0 20px 20px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
-#st{font-size:13px;opacity:.85}
-.link{background:none;border:0;color:inherit;font:inherit;font-size:13px;text-decoration:underline;padding:4px 0}
-.tabs{display:flex;gap:8px;margin-top:12px}
-.tabs button{flex:1;padding:10px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:inherit;font:inherit;font-weight:700}
-.tabs button.on{background:var(--gold);color:var(--on-gold)}
-main{padding:16px}
-.date{display:flex;gap:8px;align-items:center;margin-bottom:12px}
-.date input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;min-width:0}
-.date button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:20px}
-.tot{display:flex;justify-content:space-between;align-items:flex-end;background:var(--gold);color:var(--on-gold);padding:14px 16px;border-radius:16px;margin-bottom:12px}
-.tot b{font-size:34px;line-height:1;font-weight:800}
-.tot small{display:block;font-size:13px;opacity:.8;margin-bottom:4px}
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.row .n{flex:1;min-width:0}
-.row .n span{display:block;font-weight:700}
-.row .n em{font-style:normal;color:var(--mute);font-size:14px}
-.row button{width:46px;height:46px;border:0;border-radius:12px;font-size:24px;font-weight:700}
-.minus{background:var(--line);color:var(--ink)}
-.plus{background:var(--brand);color:var(--on-brand)}
-.row .c{width:34px;text-align:center;font-size:22px;font-weight:800}
-.clear{margin-top:8px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--red);font:inherit;font-weight:700}
-.day{display:flex;justify-content:space-between;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
-.day span:last-child{font-weight:700}
-.empty{color:var(--mute);text-align:center;padding:24px 0}
-.hide{display:none!important}
-#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}
-#gate div{width:100%;max-width:360px}
-#gate h2{margin:0 0 8px;font-size:24px}
-#gate p{color:var(--mute);margin:0 0 16px}
-#gate input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
-#gate button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold);font:inherit;font-weight:800}
-#err{color:var(--red);min-height:20px;font-size:14px}
-.oc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.oh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 14px}
-.oh b{display:flex;justify-content:space-between}
-.oh small{display:block;color:var(--mute);margin-top:2px;font-size:13px}
-.ob{padding:0 12px 12px}
-.ob .row{margin-bottom:6px}
-.acts{display:flex;gap:8px;margin-top:8px}
-.acts button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:800}
-.fin{background:var(--brand);color:var(--on-brand)}
-.can{background:transparent;border:1px solid var(--line)!important;color:var(--red)}
-.nw{display:flex;gap:8px;margin-bottom:12px}
-.nw input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
-.nw button{padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold);font:inherit;font-weight:800}
-.sub{margin:16px 0 8px;color:var(--mute);font-size:14px;font-weight:700}
-</style>
-</head>
-<body>
-<div id="gate"><div>
-  <h2>Gigitz Jualan</h2>
-  <p>Masukkan kod kedai. Semua orang yang guna kod yang sama akan nampak rekod yang sama.</p>
-  <input id="kod" placeholder="Kod kedai (sekurang-kurangnya 6 huruf/nombor)" autocapitalize="none" autocomplete="off">
-  <div id="err"></div>
-  <button id="go">Masuk</button>
-</div></div>
-<header>
-  <div class="top"><h1>Gigitz Jualan</h1><span id="st">Menyambung…</span></div>
-  <div class="tabs"><button id="t1" class="on">Hari ini</button><button id="t3">Pesanan</button><button id="t2">Bulan</button></div>
-</header>
-<main>
-  <section id="v1">
-    <div class="date"><button id="prev" aria-label="Hari sebelum">‹</button><input type="date" id="d"><button id="next" aria-label="Hari selepas">›</button></div>
-    <div class="tot"><div><small id="u">0 unit</small><b id="r">RM0</b></div><small>Jualan hari ini</small></div>
-    <div id="list"></div>
-    <button class="clear" id="clr">Kosongkan hari ini</button>
-  </section>
-  <section id="v3" class="hide">
-    <div class="nw"><input id="nm" placeholder="Nama pelanggan (pilihan)" autocomplete="off"><button id="nb">Buka pesanan</button></div>
-    <div id="omsg" class="empty" style="padding:0 0 8px"></div>
-    <div id="olist"></div>
-    <button class="clear" id="oall"></button>
-    <div class="sub" id="dsub"></div>
-    <div id="dlist"></div>
-  </section>
-  <section id="v2" class="hide">
-    <div class="date"><input type="month" id="m"></div>
-    <div class="tot"><div><small id="mu">0 unit</small><b id="mr">RM0</b></div><small>Jualan bulan ini</small></div>
-    <div id="days"></div>
-    <button class="link" id="chg" style="margin-top:16px;color:var(--mute)">Tukar kod kedai</button>
-  </section>
-</main>
+
 <script type="module">
 let A,F;
-try{[A,F]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")])}
-catch(e){document.getElementById("err").textContent="Tak dapat muat Firebase: "+((e&&e.message)||e);throw e}
-const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,query,where,writeBatch,collection,doc,onSnapshot,setDoc,deleteDoc,increment}=F;
-const cfg={apiKey:"AIzaSyDyTb9e8JV4R5wIDW01NB4QDQQ_X-q6RfQ",authDomain:"gigitz-77c46.firebaseapp.com",projectId:"gigitz-77c46",storageBucket:"gigitz-77c46.firebasestorage.app",messagingSenderId:"721740291100",appId:"1:721740291100:web:d8f21fce5048838c46d3d9"};
+try{
+  [A,F]=await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+}catch(e){
+  document.getElementById("err").textContent="Tak dapat muat Firebase: "+(e.message||e);
+  throw e;
+}
+
+const {
+  initializeFirestore,persistentLocalCache,persistentMultipleTabManager,
+  getFirestore,query,where,collection,doc,onSnapshot,setDoc,
+  deleteDoc,updateDoc,writeBatch,increment
+}=F;
+
+const cfg={
+  apiKey:"AIzaSyDyTb9e8JV4R5wIDW01NB4QDQQ_X-q6RfQ",
+  authDomain:"gigitz-77c46.firebaseapp.com",
+  projectId:"gigitz-77c46",
+  storageBucket:"gigitz-77c46.firebasestorage.app",
+  messagingSenderId:"721740291100",
+  appId:"1:721740291100:web:d8f21fce5048838c46d3d9"
+};
+
 const app=A.initializeApp(cfg);
 let db;
-try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
-const P=[["Ayam Mini",2],["Ayam Mini",5],["Ayam Besar",10],["Ayam Besar C/K",12],["Sosej Biasa",4],["Sosej Cheese",5],["Combo Ayam + Sosej C/K",17]];
-const SEED={"2026-12-11":[1,5,2,1,1,3,1],"2026-12-12":[0,2,1,2,2,0,0],"2026-12-13":[0,6,3,3,1,3,1],"2026-12-14":[2,1,0,0,0,0,0],"2026-12-15":[2,18,6,4,4,8,5],"2026-12-16":[0,9,2,11,2,0,2]};
-const KC="gigitz-kod",$=id=>document.getElementById(id);
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-function iso(d){const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
-let cur=iso(new Date()),code=ls.get(KC),D={},unsub=null,inMonth=false;
-const get=d=>D[d]||P.map(()=>0);
-const sum=a=>({u:a.reduce((s,n)=>s+n,0),r:a.reduce((s,n,i)=>s+n*P[i][1],0)});
-const ref=d=>doc(db,"shops",code,"days",d);
-const oref=id=>doc(db,"shops",code,"orders",id);
-const todayIso=()=>iso(new Date());
-const bad=e=>{const m="Ralat: "+((e&&(e.code||e.message))||e);$("st").textContent=m;$("omsg").textContent=m};
-const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let OO={},OD={},act=null,uo=null,ud=null,cancelId=null,clrId=null,allArm=false;
-const qs=o=>P.map((_,i)=>o["p"+i]||0);
-const lbl=o=>{const a=qs(o);return P.map((p,i)=>a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:"").filter(Boolean).join(", ")||"Belum ada item"};
-function renderOrders(){
-  const open=Object.values(OO).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  $("olist").innerHTML=open.length?open.map(o=>{
-    const a=qs(o),t=sum(a),on=act===o.id;
-    let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small></button>`;
-    if(on){h+='<div class="ob">'+P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
-    return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
-  $("oall").classList.toggle("hide",!open.length);
-  $("oall").textContent=allArm?"Tekan lagi untuk padam "+open.length+" pesanan":"Padam semua pesanan belum siap ("+open.length+")";
-  const dn=Object.values(OD).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
-  $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
-  $("dlist").innerHTML=dn.map(o=>`<div class="oc"><div class="oh"><b><span>${esc(o.name)}</span><span>RM${sum(qs(o)).r}</span></b><small>${esc(lbl(o))}</small></div><div class="ob"><div class="acts"><button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button></div></div></div>`).join("");
+try{
+  db=initializeFirestore(app,{
+    localCache:persistentLocalCache({
+      tabManager:persistentMultipleTabManager()
+    })
+  });
+}catch(e){
+  db=getFirestore(app);
 }
+
+/* SENARAI MENU */
+const P=[
+  ["Ayam Mini",2],
+  ["Ayam Mini",5],
+  ["Ayam Besar",10],
+  ["Ayam Besar C/K",12],
+  ["Sosej Biasa",4],
+  ["Sosej Cheese",5],
+  ["Combo Ayam + Sosej C/K",17],
+  ["Add-on Cheese / Korean",2]
+];
+
+const KC="gigitz-kod";
+const $=id=>document.getElementById(id);
+
+const ls={
+  get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
+  set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
+  del:k=>{try{localStorage.removeItem(k)}catch(e){}}
+};
+
+function iso(d){
+  const z=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
+}
+
+const todayIso=()=>iso(new Date());
+
+let cur=todayIso();
+let code=ls.get(KC);
+let OO={},OD={};
+let unsub=null;
+let act=null,cancelId=null,clrId=null,allArm=false;
+let inMonth=false;
+
+const oref=id=>doc(db,"shops",code,"orders",id);
+
+const sum=a=>({
+  u:a.reduce((s,n)=>s+Number(n||0),0),
+  r:a.reduce((s,n,i)=>s+Number(n||0)*P[i][1],0)
+});
+
+const qs=o=>P.map((_,i)=>Number(o["p"+i]||0));
+
+const doneDate=o=>o.doneDate||o.date||"";
+
+const doneOrders=()=>Object.values(OD).filter(o=>o.status==="done");
+
+const doneForDate=date=>
+  doneOrders().filter(o=>doneDate(o)===date);
+
+const lbl=o=>{
+  const a=qs(o);
+  return P.map((p,i)=>
+    a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:""
+  ).filter(Boolean).join(", ")||"Belum ada item";
+};
+
+const bad=e=>{
+  const m="Ralat: "+((e&&(e.code||e.message))||e);
+  $("st").textContent=m;
+  $("omsg").textContent=m;
+};
+
+/* KIRA JUALAN DARIPADA PESANAN SELESAI SAHAJA */
 function render(){
   $("d").value=cur;
-  const a=get(cur),t=sum(a);
-  $("u").textContent=t.u+" unit";$("r").textContent="RM"+t.r;
-  $("list").innerHTML=P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}</em></div><button class="minus" data-i="${i}" data-s="-1" aria-label="Kurang">−</button><div class="c">${a[i]}</div><button class="plus" data-i="${i}" data-s="1" aria-label="Tambah">+</button></div>`).join("");
-}
-function renderMonth(){
-  const m=$("m").value;let U=0,R=0,h="";
-  Object.keys(D).filter(k=>k.startsWith(m)).sort().forEach(k=>{
-    const t=sum(D[k]);if(!t.u)return;U+=t.u;R+=t.r;
-    h+=`<div class="day"><span>${k.slice(8)}/${k.slice(5,7)}</span><span>${t.u} unit · RM${t.r}</span></div>`;
+
+  const orders=doneForDate(cur);
+  const totals=P.map(()=>0);
+
+  orders.forEach(o=>{
+    const a=qs(o);
+    a.forEach((n,i)=>totals[i]+=n);
   });
-  $("mu").textContent=U+" unit";$("mr").textContent="RM"+R;
+
+  const t=sum(totals);
+  $("u").textContent=t.u+" unit";
+  $("r").textContent="RM"+t.r;
+
+  $("list").innerHTML=P.map((p,i)=>`
+    <div class="row">
+      <div class="n">
+        <span>${p[0]}</span>
+        <em>RM${p[1]}</em>
+      </div>
+      <div class="c">${totals[i]}</div>
+    </div>
+  `).join("");
+
+  $("clr").classList.add("hide");
+}
+
+/* PAPAR PESANAN */
+function renderOrders(){
+  const open=Object.values(OO).sort(
+    (a,b)=>(a.createdAt||0)-(b.createdAt||0)
+  );
+
+  $("olist").innerHTML=open.length?open.map(o=>{
+    const a=qs(o);
+    const t=sum(a);
+    const on=act===o.id;
+
+    let h=`
+      <div class="oc">
+        <button class="oh" data-h="${o.id}">
+          <b>
+            <span>${esc(o.name)}</span>
+            <span>RM${t.r}</span>
+          </b>
+          <small>${esc(lbl(o))}</small>
+        </button>
+    `;
+
+    if(on){
+      h+=`
+        <div class="ob">
+          ${P.map((p,i)=>`
+            <div class="row">
+              <div class="n">
+                <span>${p[0]}</span>
+                <em>RM${p[1]}</em>
+              </div>
+              <button class="minus"
+                data-o="${o.id}" data-i="${i}" data-s="-1">−</button>
+              <div class="c">${a[i]}</div>
+              <button class="plus"
+                data-o="${o.id}" data-i="${i}" data-s="1">+</button>
+            </div>
+          `).join("")}
+
+          <div class="acts">
+            <button class="can" data-z="${o.id}">
+              ${clrId===o.id?"Tekan lagi":"Kosongkan item"}
+            </button>
+          </div>
+
+          <div class="acts">
+            <button class="can" data-c="${o.id}">
+              ${cancelId===o.id?"Tekan lagi":"Batal"}
+            </button>
+            <button class="fin" data-f="${o.id}">
+              Selesai · RM${t.r}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    return h+"</div>";
+  }).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
+
+  $("oall").classList.toggle("hide",!open.length);
+  $("oall").textContent=allArm
+    ?"Tekan lagi untuk padam "+open.length+" pesanan"
+    :"Padam semua pesanan belum siap ("+open.length+")";
+
+  const dn=doneForDate(todayIso()).sort(
+    (a,b)=>(a.doneAt||0)-(b.doneAt||0)
+  );
+
+  const total=dn.reduce((s,o)=>s+sum(qs(o)).r,0);
+
+  $("dsub").textContent=dn.length
+    ?`Siap hari ini (${dn.length}) · RM${total}`
+    :"";
+
+  $("dlist").innerHTML=dn.map(o=>`
+    <div class="oc">
+      <div class="oh">
+        <b>
+          <span>${esc(o.name)}</span>
+          <span>RM${sum(qs(o)).r}</span>
+        </b>
+        <small>${esc(lbl(o))}</small>
+      </div>
+      <div class="ob">
+        <div class="acts">
+          <button class="can" style="color:var(--ink)"
+            data-r="${o.id}">
+            Buka semula / tambah item
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* LAPORAN BULANAN BERDASARKAN PESANAN SELESAI */
+function renderMonth(){
+  const m=$("m").value;
+  let U=0,R=0;
+  const daily={};
+
+  doneOrders().forEach(o=>{
+    const date=doneDate(o);
+    if(!date.startsWith(m))return;
+
+    const a=qs(o);
+    if(!daily[date])daily[date]=P.map(()=>0);
+
+    a.forEach((n,i)=>daily[date][i]+=n);
+  });
+
+  let h="";
+
+  Object.keys(daily).sort().forEach(k=>{
+    const t=sum(daily[k]);
+    if(!t.u)return;
+
+    U+=t.u;
+    R+=t.r;
+
+    h+=`
+      <div class="day">
+        <span>${k.slice(8)}/${k.slice(5,7)}</span>
+        <span>${t.u} unit · RM${t.r}</span>
+      </div>
+    `;
+  });
+
+  $("mu").textContent=U+" unit";
+  $("mr").textContent="RM"+R;
   $("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
 }
+
+/* SAMBUNG FIRESTORE */
 function connect(){
   if(unsub){unsub();unsub=null}
-  if(uo){uo();uo=null}
-  if(ud){ud();ud=null}
-  D={};OO={};OD={};render();renderOrders();
-  if(!code){$("gate").classList.remove("hide");return}
-  $("gate").classList.add("hide");$("st").textContent="Menyambung…";
-  unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
-    D={};
-    s.forEach(x=>{const v=x.data();D[x.id]=P.map((_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v7 · Offline, akan sync nanti":"v7 · Tersambung";
-    if(s.empty&&!s.metadata.fromCache&&!ls.get("gigitz-seed-"+code)){
-      ls.set("gigitz-seed-"+code,"1");
-      for(const k in SEED){const o={};SEED[k].forEach((n,i)=>o["p"+i]=n);setDoc(ref(k),o)}
-    }
-    render();if(inMonth)renderMonth();
-  },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
+
+  OO={};
+  OD={};
+  render();
+  renderOrders();
+
+  if(!code){
+    $("gate").classList.remove("hide");
+    return;
+  }
+
+  $("gate").classList.add("hide");
+  $("st").textContent="Menyambung…";
+
   const oc=collection(db,"shops",code,"orders");
-  uo=onSnapshot(query(oc,where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
-  ud=onSnapshot(query(oc,where("date","==",todayIso())),s=>{OD={};s.forEach(x=>{const v=x.data();if(v.status==="done")OD[x.id]={id:x.id,...v}});renderOrders()},bad);
+
+  /* SATU LISTENER UNTUK SEMUA PESANAN */
+  unsub=onSnapshot(oc,s=>{
+    OO={};
+    OD={};
+
+    s.forEach(x=>{
+      const o={id:x.id,...x.data()};
+
+      if(o.status==="open"){
+        OO[x.id]=o;
+      }
+
+      if(o.status==="done"){
+        OD[x.id]=o;
+      }
+    });
+
+    $("st").textContent=
+      s.metadata.fromCache
+        ?"v8 · Offline, akan sync nanti"
+        :"v8 · Tersambung";
+
+    render();
+    renderOrders();
+
+    if(inMonth)renderMonth();
+  },bad);
 }
+
+/* MASUK KOD KEDAI */
 $("go").onclick=()=>{
-  const c=$("kod").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
-  if(c.length<6){$("err").textContent="Kod mesti sekurang-kurangnya 6 huruf atau nombor.";return}
-  code=c;ls.set(KC,c);$("err").textContent="";try{connect()}catch(e){$("err").textContent="Ralat: "+((e&&e.message)||e);$("gate").classList.remove("hide")}
+  const c=$("kod").value.trim().toLowerCase()
+    .replace(/[^a-z0-9_-]/g,"");
+
+  if(c.length<6){
+    $("err").textContent=
+      "Kod mesti sekurang-kurangnya 6 huruf atau nombor.";
+    return;
+  }
+
+  code=c;
+  ls.set(KC,c);
+  $("err").textContent="";
+  connect();
 };
+
+/* BUKA PESANAN BARU */
 $("nb").onclick=()=>{
   if(!code)return;
-  const n=Object.keys(OO).length+Object.keys(OD).length+1;
-  const name=$("nm").value.trim()||"Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
+
+  const n=Object.keys(OO).length+1;
+  const name=$("nm").value.trim()||
+    "Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
+
   const r=doc(collection(db,"shops",code,"orders"));
-  const o={name,status:"open",date:todayIso(),createdAt:Date.now()};P.forEach((_,i)=>o["p"+i]=0);
-  setDoc(r,o).catch(bad);act=r.id;$("nm").value="";
+
+  const o={
+    name,
+    status:"open",
+    date:todayIso(),
+    createdAt:Date.now()
+  };
+
+  P.forEach((_,i)=>o["p"+i]=0);
+
+  setDoc(r,o).catch(bad);
+  act=r.id;
+  $("nm").value="";
 };
+
+/* TINDAKAN DALAM PESANAN */
 $("olist").onclick=e=>{
-  const b=e.target.closest("button");if(!b||!code)return;
+  const b=e.target.closest("button");
+  if(!b||!code)return;
+
   const d=b.dataset;
-  if(d.h){act=act===d.h?null:d.h;cancelId=null;clrId=null;renderOrders();return}
-  if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true}).catch(bad);return}
+
+  if(d.h){
+    act=act===d.h?null:d.h;
+    cancelId=null;
+    clrId=null;
+    renderOrders();
+    return;
+  }
+
+  if(d.i!==undefined){
+    const o=OO[d.o];
+    if(!o)return;
+
+    const i=Number(d.i);
+    const s=Number(d.s);
+
+    if(s<0&&(Number(o["p"+i]||0)<=0))return;
+
+    setDoc(oref(d.o),{
+      ["p"+i]:increment(s)
+    },{merge:true}).catch(bad);
+
+    return;
+  }
+
   if(d.z){
-    if(clrId!==d.z){clrId=d.z;renderOrders();setTimeout(()=>{if(clrId===d.z){clrId=null;renderOrders()}},3000);return}
-    clrId=null;const z={};P.forEach((_,i)=>z["p"+i]=0);setDoc(oref(d.z),z,{merge:true}).catch(bad);renderOrders();return
+    if(clrId!==d.z){
+      clrId=d.z;
+      renderOrders();
+
+      setTimeout(()=>{
+        if(clrId===d.z){
+          clrId=null;
+          renderOrders();
+        }
+      },3000);
+      return;
+    }
+
+    clrId=null;
+    const z={};
+    P.forEach((_,i)=>z["p"+i]=0);
+
+    setDoc(oref(d.z),z,{merge:true}).catch(bad);
+    return;
   }
+
   if(d.c){
-    if(cancelId!==d.c){cancelId=d.c;renderOrders();setTimeout(()=>{if(cancelId===d.c){cancelId=null;renderOrders()}},3000);return}
-    cancelId=null;if(act===d.c)act=null;deleteDoc(oref(d.c));return
+    if(cancelId!==d.c){
+      cancelId=d.c;
+      renderOrders();
+
+      setTimeout(()=>{
+        if(cancelId===d.c){
+          cancelId=null;
+          renderOrders();
+        }
+      },3000);
+      return;
+    }
+
+    cancelId=null;
+    if(act===d.c)act=null;
+
+    deleteDoc(oref(d.c)).catch(bad);
+    return;
   }
+
+  /* SELESAI: HANYA UBAH STATUS PESANAN */
   if(d.f){
-    const o=OO[d.f];if(!o)return;const a=qs(o);
-    if(!sum(a).u){$("omsg").textContent="Pesanan kosong. Tambah item dulu.";setTimeout(()=>{$("omsg").textContent=""},3000);return}
-    const w=writeBatch(db);w.update(oref(d.f),{status:"done",doneAt:Date.now(),doneDate:todayIso()});
-    const inc={};a.forEach((n,i)=>{if(n)inc["p"+i]=increment(n)});
-    w.set(ref(todayIso()),inc,{merge:true});w.commit().catch(bad);if(act===d.f)act=null;
+    const o=OO[d.f];
+    if(!o)return;
+
+    const a=qs(o);
+
+    if(!sum(a).u){
+      $("omsg").textContent=
+        "Pesanan kosong. Tambah item dulu.";
+      setTimeout(()=>{$("omsg").textContent=""},3000);
+      return;
+    }
+
+    updateDoc(oref(d.f),{
+      status:"done",
+      doneAt:Date.now(),
+      doneDate:todayIso()
+    }).catch(bad);
+
+    if(act===d.f)act=null;
   }
 };
+
+/* PADAM SEMUA PESANAN BELUM SELESAI */
 $("oall").onclick=()=>{
   if(!code)return;
-  if(!allArm){allArm=true;renderOrders();setTimeout(()=>{if(allArm){allArm=false;renderOrders()}},3000);return}
-  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit().catch(bad);act=null;renderOrders();
+
+  if(!allArm){
+    allArm=true;
+    renderOrders();
+
+    setTimeout(()=>{
+      if(allArm){
+        allArm=false;
+        renderOrders();
+      }
+    },3000);
+
+    return;
+  }
+
+  allArm=false;
+
+  const w=writeBatch(db);
+  Object.keys(OO).forEach(id=>w.delete(oref(id)));
+
+  w.commit().catch(bad);
+  act=null;
 };
+
+/* BUKA SEMULA PESANAN SELESAI */
 $("dlist").onclick=e=>{
-  const b=e.target.closest("button");if(!b||!code||!b.dataset.r)return;
-  const o=OD[b.dataset.r];if(!o)return;
-  const a=qs(o),w=writeBatch(db),dec={};
-  w.update(oref(o.id),{status:"open",doneAt:null});
-  a.forEach((n,i)=>{if(n)dec["p"+i]=increment(-n)});
-  w.set(ref(o.doneDate||o.date),dec,{merge:true});
-  w.commit().catch(bad);act=o.id;
+  const b=e.target.closest("button");
+  if(!b||!code||!b.dataset.r)return;
+
+  const o=OD[b.dataset.r];
+  if(!o)return;
+
+  updateDoc(oref(o.id),{
+    status:"open",
+    doneAt:null,
+    doneDate:null
+  }).catch(bad);
+
+  act=o.id;
 };
-$("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
-$("list").onclick=e=>{
-  const b=e.target.closest("button");if(!b||!code)return;
-  const i=+b.dataset.i,s=+b.dataset.s;
-  if(s<0&&get(cur)[i]<=0)return;
-  setDoc(ref(cur),{["p"+i]:increment(s)},{merge:true});
+
+/* TUKAR KOD KEDAI */
+$("chg").onclick=()=>{
+  ls.del(KC);
+  code=null;
+  $("kod").value="";
+  connect();
 };
-$("d").onchange=e=>{if(e.target.value){cur=e.target.value;render()}};
-function shift(n){const x=new Date(cur+"T12:00:00");x.setDate(x.getDate()+n);cur=iso(x);render()}
-$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
-let armed=false;
-$("clr").onclick=()=>{
-  if(!armed){armed=true;$("clr").textContent="Tekan lagi untuk sahkan";setTimeout(()=>{armed=false;$("clr").textContent="Kosongkan hari ini"},3000);return}
-  armed=false;$("clr").textContent="Kosongkan hari ini";if(code)deleteDoc(ref(cur));
+
+/* TARIKH */
+$("d").onchange=e=>{
+  if(e.target.value){
+    cur=e.target.value;
+    render();
+  }
 };
-function tab(n){inMonth=n==2;["v1","v2","v3"].forEach((v,k)=>$(v).classList.toggle("hide",n!=k+1));["t1","t2","t3"].forEach((t,k)=>$(t).classList.toggle("on",n==k+1));if(n==2)renderMonth();if(n==3)renderOrders()}
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
-$("m").value=cur.slice(0,7);$("m").onchange=renderMonth;
+
+function shift(n){
+  const x=new Date(cur+"T12:00:00");
+  x.setDate(x.getDate()+n);
+  cur=iso(x);
+  render();
+}
+
+$("prev").onclick=()=>shift(-1);
+$("next").onclick=()=>shift(1);
+
+/* TAB */
+function tab(n){
+  inMonth=n===2;
+
+  ["v1","v2","v3"].forEach((v,k)=>
+    $(v).classList.toggle("hide",n!==k+1)
+  );
+
+  ["t1","t2","t3"].forEach((t,k)=>
+    $(t).classList.toggle("on",n===k+1)
+  );
+
+  if(n===1)render();
+  if(n===2)renderMonth();
+  if(n===3)renderOrders();
+}
+
+$("t1").onclick=()=>tab(1);
+$("t2").onclick=()=>tab(2);
+$("t3").onclick=()=>tab(3);
+
+$("m").value=cur.slice(0,7);
+$("m").onchange=renderMonth;
+
+/* MULA */
 connect();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
 </script>
-</body>
-</html>
