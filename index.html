@@ -49,6 +49,20 @@ main{padding:16px}
 #gate input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
 #gate button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold);font:inherit;font-weight:800}
 #err{color:var(--red);min-height:20px;font-size:14px}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.oh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 14px}
+.oh b{display:flex;justify-content:space-between}
+.oh small{display:block;color:var(--mute);margin-top:2px;font-size:13px}
+.ob{padding:0 12px 12px}
+.ob .row{margin-bottom:6px}
+.acts{display:flex;gap:8px;margin-top:8px}
+.acts button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:800}
+.fin{background:var(--brand);color:var(--on-brand)}
+.can{background:transparent;border:1px solid var(--line)!important;color:var(--red)}
+.nw{display:flex;gap:8px;margin-bottom:12px}
+.nw input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.nw button{padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold);font:inherit;font-weight:800}
+.sub{margin:16px 0 8px;color:var(--mute);font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -61,7 +75,7 @@ main{padding:16px}
 </div></div>
 <header>
   <div class="top"><h1>Gigitz Jualan</h1><span id="st">Menyambung…</span></div>
-  <div class="tabs"><button id="t1" class="on">Hari ini</button><button id="t2">Bulan</button></div>
+  <div class="tabs"><button id="t1" class="on">Hari ini</button><button id="t3">Pesanan</button><button id="t2">Bulan</button></div>
 </header>
 <main>
   <section id="v1">
@@ -69,6 +83,13 @@ main{padding:16px}
     <div class="tot"><div><small id="u">0 unit</small><b id="r">RM0</b></div><small>Jualan hari ini</small></div>
     <div id="list"></div>
     <button class="clear" id="clr">Kosongkan hari ini</button>
+  </section>
+  <section id="v3" class="hide">
+    <div class="nw"><input id="nm" placeholder="Nama pelanggan (pilihan)" autocomplete="off"><button id="nb">Buka pesanan</button></div>
+    <div id="omsg" class="empty" style="padding:0 0 8px"></div>
+    <div id="olist"></div>
+    <div class="sub" id="dsub"></div>
+    <div id="dlist"></div>
   </section>
   <section id="v2" class="hide">
     <div class="date"><input type="month" id="m"></div>
@@ -81,7 +102,7 @@ main{padding:16px}
 let A,F;
 try{[A,F]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")])}
 catch(e){document.getElementById("err").textContent="Tak dapat muat Firebase: "+((e&&e.message)||e);throw e}
-const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,increment}=F;
+const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,query,where,writeBatch,collection,doc,onSnapshot,setDoc,deleteDoc,increment}=F;
 const cfg={apiKey:"AIzaSyDyTb9e8JV4R5wIDW01NB4QDQQ_X-q6RfQ",authDomain:"gigitz-77c46.firebaseapp.com",projectId:"gigitz-77c46",storageBucket:"gigitz-77c46.firebasestorage.app",messagingSenderId:"721740291100",appId:"1:721740291100:web:d8f21fce5048838c46d3d9"};
 const app=A.initializeApp(cfg);
 let db;
@@ -95,6 +116,23 @@ let cur=iso(new Date()),code=ls.get(KC),D={},unsub=null,inMonth=false;
 const get=d=>D[d]||P.map(()=>0);
 const sum=a=>({u:a.reduce((s,n)=>s+n,0),r:a.reduce((s,n,i)=>s+n*P[i][1],0)});
 const ref=d=>doc(db,"shops",code,"days",d);
+const oref=id=>doc(db,"shops",code,"orders",id);
+const todayIso=()=>iso(new Date());
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let OO={},OD={},act=null,uo=null,ud=null,cancelId=null;
+const qs=o=>P.map((_,i)=>o["p"+i]||0);
+const lbl=o=>{const a=qs(o);return P.map((p,i)=>a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:"").filter(Boolean).join(", ")||"Belum ada item"};
+function renderOrders(){
+  const open=Object.values(OO).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  $("olist").innerHTML=open.length?open.map(o=>{
+    const a=qs(o),t=sum(a),on=act===o.id;
+    let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small></button>`;
+    if(on){h+='<div class="ob">'+P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
+    return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
+  const dn=Object.values(OD).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
+  $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
+  $("dlist").innerHTML=dn.map(o=>`<div class="day"><span>${esc(o.name)}</span><span>RM${sum(qs(o)).r}</span></div>`).join("");
+}
 function render(){
   $("d").value=cur;
   const a=get(cur),t=sum(a);
@@ -112,7 +150,9 @@ function renderMonth(){
 }
 function connect(){
   if(unsub){unsub();unsub=null}
-  D={};render();
+  if(uo){uo();uo=null}
+  if(ud){ud();ud=null}
+  D={};OO={};OD={};render();renderOrders();
   if(!code){$("gate").classList.remove("hide");return}
   $("gate").classList.add("hide");$("st").textContent="Menyambung…";
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
@@ -125,11 +165,39 @@ function connect(){
     }
     render();if(inMonth)renderMonth();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
+  const oc=collection(db,"shops",code,"orders");
+  uo=onSnapshot(query(oc,where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},()=>{});
+  ud=onSnapshot(query(oc,where("date","==",todayIso())),s=>{OD={};s.forEach(x=>{const v=x.data();if(v.status==="done")OD[x.id]={id:x.id,...v}});renderOrders()},()=>{});
 }
 $("go").onclick=()=>{
   const c=$("kod").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
   if(c.length<6){$("err").textContent="Kod mesti sekurang-kurangnya 6 huruf atau nombor.";return}
   code=c;ls.set(KC,c);$("err").textContent="";try{connect()}catch(e){$("err").textContent="Ralat: "+((e&&e.message)||e);$("gate").classList.remove("hide")}
+};
+$("nb").onclick=()=>{
+  if(!code)return;
+  const n=Object.keys(OO).length+Object.keys(OD).length+1;
+  const name=$("nm").value.trim()||"Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
+  const r=doc(collection(db,"shops",code,"orders"));
+  const o={name,status:"open",date:todayIso(),createdAt:Date.now()};P.forEach((_,i)=>o["p"+i]=0);
+  setDoc(r,o);act=r.id;$("nm").value="";
+};
+$("olist").onclick=e=>{
+  const b=e.target.closest("button");if(!b||!code)return;
+  const d=b.dataset;
+  if(d.h){act=act===d.h?null:d.h;cancelId=null;renderOrders();return}
+  if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true});return}
+  if(d.c){
+    if(cancelId!==d.c){cancelId=d.c;renderOrders();setTimeout(()=>{if(cancelId===d.c){cancelId=null;renderOrders()}},3000);return}
+    cancelId=null;if(act===d.c)act=null;deleteDoc(oref(d.c));return
+  }
+  if(d.f){
+    const o=OO[d.f];if(!o)return;const a=qs(o);
+    if(!sum(a).u){$("omsg").textContent="Pesanan kosong. Tambah item dulu.";setTimeout(()=>{$("omsg").textContent=""},3000);return}
+    const w=writeBatch(db);w.update(oref(d.f),{status:"done",doneAt:Date.now()});
+    const inc={};a.forEach((n,i)=>{if(n)inc["p"+i]=increment(n)});
+    w.set(ref(todayIso()),inc,{merge:true});w.commit();if(act===d.f)act=null;
+  }
 };
 $("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
 $("list").onclick=e=>{
@@ -146,8 +214,8 @@ $("clr").onclick=()=>{
   if(!armed){armed=true;$("clr").textContent="Tekan lagi untuk sahkan";setTimeout(()=>{armed=false;$("clr").textContent="Kosongkan hari ini"},3000);return}
   armed=false;$("clr").textContent="Kosongkan hari ini";if(code)deleteDoc(ref(cur));
 };
-function tab(n){inMonth=n==2;$("v1").classList.toggle("hide",n!=1);$("v2").classList.toggle("hide",n!=2);$("t1").classList.toggle("on",n==1);$("t2").classList.toggle("on",n==2);if(n==2)renderMonth()}
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+function tab(n){inMonth=n==2;["v1","v2","v3"].forEach((v,k)=>$(v).classList.toggle("hide",n!=k+1));["t1","t2","t3"].forEach((t,k)=>$(t).classList.toggle("on",n==k+1));if(n==2)renderMonth();if(n==3)renderOrders()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
 $("m").value=cur.slice(0,7);$("m").onchange=renderMonth;
 connect();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
