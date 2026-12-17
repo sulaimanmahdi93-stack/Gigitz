@@ -88,6 +88,7 @@ main{padding:16px}
     <div class="nw"><input id="nm" placeholder="Nama pelanggan (pilihan)" autocomplete="off"><button id="nb">Buka pesanan</button></div>
     <div id="omsg" class="empty" style="padding:0 0 8px"></div>
     <div id="olist"></div>
+    <button class="clear" id="oall"></button>
     <div class="sub" id="dsub"></div>
     <div id="dlist"></div>
   </section>
@@ -119,7 +120,7 @@ const ref=d=>doc(db,"shops",code,"days",d);
 const oref=id=>doc(db,"shops",code,"orders",id);
 const todayIso=()=>iso(new Date());
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let OO={},OD={},act=null,uo=null,ud=null,cancelId=null;
+let OO={},OD={},act=null,uo=null,ud=null,cancelId=null,clrId=null,allArm=false;
 const qs=o=>P.map((_,i)=>o["p"+i]||0);
 const lbl=o=>{const a=qs(o);return P.map((p,i)=>a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:"").filter(Boolean).join(", ")||"Belum ada item"};
 function renderOrders(){
@@ -127,8 +128,10 @@ function renderOrders(){
   $("olist").innerHTML=open.length?open.map(o=>{
     const a=qs(o),t=sum(a),on=act===o.id;
     let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small></button>`;
-    if(on){h+='<div class="ob">'+P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
+    if(on){h+='<div class="ob">'+P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
     return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
+  $("oall").classList.toggle("hide",!open.length);
+  $("oall").textContent=allArm?"Tekan lagi untuk padam "+open.length+" pesanan":"Padam semua pesanan belum siap ("+open.length+")";
   const dn=Object.values(OD).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
   $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
   $("dlist").innerHTML=dn.map(o=>`<div class="day"><span>${esc(o.name)}</span><span>RM${sum(qs(o)).r}</span></div>`).join("");
@@ -185,8 +188,12 @@ $("nb").onclick=()=>{
 $("olist").onclick=e=>{
   const b=e.target.closest("button");if(!b||!code)return;
   const d=b.dataset;
-  if(d.h){act=act===d.h?null:d.h;cancelId=null;renderOrders();return}
+  if(d.h){act=act===d.h?null:d.h;cancelId=null;clrId=null;renderOrders();return}
   if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true});return}
+  if(d.z){
+    if(clrId!==d.z){clrId=d.z;renderOrders();setTimeout(()=>{if(clrId===d.z){clrId=null;renderOrders()}},3000);return}
+    clrId=null;const z={};P.forEach((_,i)=>z["p"+i]=0);setDoc(oref(d.z),z,{merge:true});renderOrders();return
+  }
   if(d.c){
     if(cancelId!==d.c){cancelId=d.c;renderOrders();setTimeout(()=>{if(cancelId===d.c){cancelId=null;renderOrders()}},3000);return}
     cancelId=null;if(act===d.c)act=null;deleteDoc(oref(d.c));return
@@ -198,6 +205,11 @@ $("olist").onclick=e=>{
     const inc={};a.forEach((n,i)=>{if(n)inc["p"+i]=increment(n)});
     w.set(ref(todayIso()),inc,{merge:true});w.commit();if(act===d.f)act=null;
   }
+};
+$("oall").onclick=()=>{
+  if(!code)return;
+  if(!allArm){allArm=true;renderOrders();setTimeout(()=>{if(allArm){allArm=false;renderOrders()}},3000);return}
+  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit();act=null;renderOrders();
 };
 $("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
 $("list").onclick=e=>{
