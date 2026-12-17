@@ -191,8 +191,9 @@ return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
 
 let cur=iso(new Date());
 let code=ls.get(KC);
-let OO={},ALL={};
-let unsub=null;
+let OO={},ALL={},D={};
+let unsubOrders=null;
+let unsubDays=null;
 let act=null;
 let cancelId=null;
 let clrId=null;
@@ -218,10 +219,19 @@ const doneOrders=()=>Object.values(ALL).filter(o=>o.status==="done");
 const ordersForDay=d=>doneOrders().filter(o=>orderDate(o)===d);
 
 function countsForDay(d){
+
+// Jika rekod lama wujud, gunakan rekod lama.
+if(Object.prototype.hasOwnProperty.call(D,d)){
+return P.map((_,i)=>Number(D[d][i]||0));
+}
+
+// Jika tiada rekod lama, kira daripada pesanan selesai.
 const total=P.map(()=>0);
+
 ordersForDay(d).forEach(o=>{
 qs(o).forEach((n,i)=>total[i]+=n);
 });
+
 return total;
 }
 
@@ -329,6 +339,44 @@ $("dlist").innerHTML=dn.map(o=>`
 
 /* LAPORAN BULANAN */
 function renderMonth(){
+
+const m=$("m").value;
+let U=0,R=0,h="";
+
+const dates=new Set();
+
+// Tarikh daripada rekod lama
+Object.keys(D).forEach(d=>{
+if(d.startsWith(m))dates.add(d);
+});
+
+// Tarikh daripada pesanan selesai
+doneOrders().forEach(o=>{
+const d=orderDate(o);
+if(d&&d.startsWith(m))dates.add(d);
+});
+
+[...dates].sort().forEach(d=>{
+
+const a=countsForDay(d);
+const t=sum(a);
+
+if(!t.u)return;
+
+U+=t.u;
+R+=t.r;
+
+h+=`
+<div class="day">
+<span>${d.slice(8)}/${d.slice(5,7)}</span>
+<span>${t.u} unit · RM${t.r}</span>
+</div>`;
+});
+
+$("mu").textContent=U+" unit";
+$("mr").textContent="RM"+R;
+$("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
+}
 const m=$("m").value;
 let U=0,R=0,h="";
 
@@ -364,13 +412,21 @@ $("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
 
 /* SAMBUNGAN FIREBASE */
 function connect(){
-if(unsub){
-unsub();
-unsub=null;
+
+if(unsubOrders){
+unsubOrders();
+unsubOrders=null;
+}
+
+if(unsubDays){
+unsubDays();
+unsubDays=null;
 }
 
 OO={};
 ALL={};
+D={};
+
 render();
 renderOrders();
 
@@ -383,14 +439,40 @@ return;
 $("gate").classList.add("hide");
 $("st").textContent="Menyambung…";
 
+// BACA REKOD LAMA
+const dc=collection(db,"shops",code,"days");
+
+unsubDays=onSnapshot(dc,s=>{
+
+D={};
+
+s.forEach(x=>{
+const v=x.data();
+
+D[x.id]=P.map((_,i)=>
+Math.max(0,Number(v["p"+i]||0))
+);
+});
+
+render();
+
+if(inMonth)renderMonth();
+
+},e=>{
+bad(e);
+});
+
+// BACA PESANAN
 const oc=collection(db,"shops",code,"orders");
 
-unsub=onSnapshot(oc,s=>{
+unsubOrders=onSnapshot(oc,s=>{
+
 ALL={};
 OO={};
 
 s.forEach(x=>{
 const o={id:x.id,...x.data()};
+
 ALL[x.id]=o;
 
 if(o.status==="open"){
@@ -399,8 +481,8 @@ OO[x.id]=o;
 });
 
 $("st").textContent=s.metadata.fromCache
-?"v8 · Offline, akan sync nanti"
-:"v8 · Tersambung";
+?"v9 · Offline, akan sync nanti"
+:"v9 · Tersambung";
 
 render();
 renderOrders();
@@ -410,6 +492,7 @@ if(inMonth)renderMonth();
 },e=>{
 bad(e);
 });
+
 }
 
 /* MASUK KOD KEDAI */
@@ -618,9 +701,14 @@ act=o.id;
 
 /* TUKAR KOD KEDAI */
 $("chg").onclick=()=>{
-if(unsub){
-unsub();
-unsub=null;
+if(unsubOrders){
+unsubOrders();
+unsubOrders=null;
+}
+
+if(unsubDays){
+unsubDays();
+unsubDays=null;
 }
 
 ls.del(KC);
@@ -631,6 +719,7 @@ $("gate").classList.remove("hide");
 
 OO={};
 ALL={};
+D={};
 render();
 renderOrders();
 };
@@ -677,7 +766,6 @@ $("m").value=todayIso().slice(0,7);
 $("m").onchange=renderMonth;
 
 /* MULA APLIKASI */
-$("clr").classList.add("hide");
 
 connect();
 
