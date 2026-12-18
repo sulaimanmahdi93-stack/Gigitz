@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -10,7 +9,6 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap">
-
 <style>
 :root{--bg:#f4f5f1;--card:#fff;--ink:#1b2a21;--mute:#667269;--line:#dde1d9;--brand:#1f3a2b;--on-brand:#fff;--gold:#f2b705;--on-gold:#2a2000;--red:#c8372d}
 @media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#eef2ec;--mute:#9aa89d;--line:#2b3a30;--brand:#2c5a41}}
@@ -67,689 +65,209 @@ main{padding:16px}
 .sub{margin:16px 0 8px;color:var(--mute);font-size:14px;font-weight:700}
 </style>
 </head>
-
 <body>
-
-<div id="gate">
-  <div>
-    <h2>Gigitz Jualan</h2>
-    <p>Masukkan kod kedai. Semua orang yang guna kod yang sama akan nampak rekod yang sama.</p>
-    <input id="kod" placeholder="Kod kedai (sekurang-kurangnya 6 huruf/nombor)" autocapitalize="none" autocomplete="off">
-    <div id="err"></div>
-    <button id="go">Masuk</button>
-  </div>
-</div>
-
+<div id="gate"><div>
+  <h2>Gigitz Jualan</h2>
+  <p>Masukkan kod kedai. Semua orang yang guna kod yang sama akan nampak rekod yang sama.</p>
+  <input id="kod" placeholder="Kod kedai (sekurang-kurangnya 6 huruf/nombor)" autocapitalize="none" autocomplete="off">
+  <div id="err"></div>
+  <button id="go">Masuk</button>
+</div></div>
 <header>
-  <div class="top">
-    <h1>Gigitz Jualan</h1>
-    <span id="st">Menyambung…</span>
-  </div>
-  <div class="tabs">
-    <button id="t1" class="on">Hari ini</button>
-    <button id="t3">Pesanan</button>
-    <button id="t2">Bulan</button>
-  </div>
+  <div class="top"><h1>Gigitz Jualan</h1><span id="st">Menyambung…</span></div>
+  <div class="tabs"><button id="t1" class="on">Hari ini</button><button id="t3">Pesanan</button><button id="t2">Bulan</button></div>
 </header>
-
 <main>
   <section id="v1">
-    <div class="date">
-      <button id="prev" aria-label="Hari sebelum">‹</button>
-      <input type="date" id="d">
-      <button id="next" aria-label="Hari selepas">›</button>
-    </div>
-    <div class="tot">
-      <div><small id="u">0 unit</small><b id="r">RM0</b></div>
-      <small>Jualan hari ini</small>
-    </div>
+    <div class="date"><button id="prev" aria-label="Hari sebelum">‹</button><input type="date" id="d"><button id="next" aria-label="Hari selepas">›</button></div>
+    <div class="tot"><div><small id="u">0 unit</small><b id="r">RM0</b></div><small>Jualan hari ini</small></div>
     <div id="list"></div>
+    <button class="clear" id="clr">Kosongkan hari ini</button>
   </section>
-
   <section id="v3" class="hide">
-    <div class="nw">
-      <input id="nm" placeholder="Nama pelanggan (pilihan)" autocomplete="off">
-      <button id="nb">Buka pesanan</button>
-    </div>
+    <div class="nw"><input id="nm" placeholder="Nama pelanggan (pilihan)" autocomplete="off"><button id="nb">Buka pesanan</button></div>
     <div id="omsg" class="empty" style="padding:0 0 8px"></div>
     <div id="olist"></div>
     <button class="clear" id="oall"></button>
     <div class="sub" id="dsub"></div>
+    <div id="dnote" class="empty" style="padding:0 0 8px;font-size:13px"></div>
     <div id="dlist"></div>
   </section>
-
   <section id="v2" class="hide">
     <div class="date"><input type="month" id="m"></div>
-    <div class="tot">
-      <div><small id="mu">0 unit</small><b id="mr">RM0</b></div>
-      <small>Jualan bulan ini</small>
-    </div>
+    <div class="tot"><div><small id="mu">0 unit</small><b id="mr">RM0</b></div><small>Jualan bulan ini</small></div>
     <div id="days"></div>
     <button class="link" id="chg" style="margin-top:16px;color:var(--mute)">Tukar kod kedai</button>
   </section>
 </main>
-
 <script type="module">
-
 let A,F;
-
-try{
-  [A,F]=await Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
-  ]);
-}catch(e){
-  document.getElementById("err").textContent="Tak dapat muat Firebase: "+(e.message||e);
-  throw e;
-}
-
-const {
-  initializeFirestore,persistentLocalCache,persistentMultipleTabManager,
-  getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,
-  deleteDoc,increment,writeBatch
-}=F;
-
-const cfg={
-  apiKey:"AIzaSyDyTb9e8JV4R5wIDW01NB4QDQQ_X-q6RfA",
-  authDomain:"gigitz-77c46.firebaseapp.com",
-  projectId:"gigitz-77c46",
-  storageBucket:"gigitz-77c46.firebasestorage.app",
-  messagingSenderId:"721740291100",
-  appId:"1:721740291100:web:d8f21fce5048838c46d3d9"
-};
-
+try{[A,F]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")])}
+catch(e){document.getElementById("err").textContent="Tak dapat muat Firebase: "+((e&&e.message)||e);throw e}
+const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,query,where,writeBatch,collection,doc,onSnapshot,setDoc,deleteDoc,increment}=F;
+const cfg={apiKey:"AIzaSyDyTb9e8JV4R5wIDW01NB4QDQQ_X-q6RfQ",authDomain:"gigitz-77c46.firebaseapp.com",projectId:"gigitz-77c46",storageBucket:"gigitz-77c46.firebasestorage.app",messagingSenderId:"721740291100",appId:"1:721740291100:web:d8f21fce5048838c46d3d9"};
 const app=A.initializeApp(cfg);
 let db;
-
-try{
-  db=initializeFirestore(app,{
-    localCache:persistentLocalCache({
-      tabManager:persistentMultipleTabManager()
-    })
-  });
-}catch(e){
-  db=getFirestore(app);
-}
-
-/* SENARAI MENU */
-const P=[
-  ["Ayam Mini",2],
-  ["Ayam Mini",5],
-  ["Ayam Besar",10],
-  ["Ayam Besar C/K",12],
-  ["Sosej Biasa",4],
-  ["Sosej Cheese",5],
-  ["Combo Ayam + Sosej C/K",17],
-  ["Add-on Cheese / Korean",2]
-];
-
-const KC="gigitz-kod";
-const $=id=>document.getElementById(id);
-
-const ls={
-  get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
-  set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
-  del:k=>{try{localStorage.removeItem(k)}catch(e){}}
-};
-
-function iso(d){
-  const z=n=>String(n).padStart(2,"0");
-  return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());
-}
-
-let cur=iso(new Date());
-let code=ls.get(KC);
-let OO={},ALL={},D={};
-let unsubOrders=null;
-let unsubDays=null;
-let act=null;
-let cancelId=null;
-let clrId=null;
-let allArm=false;
-let inMonth=false;
-
-const todayIso=()=>iso(new Date());
-
+try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(app)}
+const P=[["Ayam Mini",2],["Ayam Mini",5],["Ayam Besar",10],["Ayam Besar C/K",12],["Sosej Biasa",4],["Sosej Cheese",5],["Combo Ayam + Sosej C/K",17],["Add-on Cheese / Korean",2]];
+const KC="gigitz-kod",$=id=>document.getElementById(id);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function iso(d){const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
+const Z=()=>P.map(()=>0);
+const qs=o=>P.map((_,i)=>Math.max(0,o["p"+i]||0));
+const sum=a=>({u:a.reduce((s,n)=>s+n,0),r:a.reduce((s,n,i)=>s+n*P[i][1],0)});
+let cur=iso(new Date()),code=ls.get(KC),D={},OO={},OM={},unsub=null,uo=null,inMonth=false,act=null,cancelId=null,clrId=null,allArm=false;
+const ref=d=>doc(db,"shops",code,"days",d);
 const oref=id=>doc(db,"shops",code,"orders",id);
-
-const qs=o=>P.map((_,i)=>Number(o["p"+i]||0));
-
-const sum=a=>({
-  u:a.reduce((s,n)=>s+n,0),
-  r:a.reduce((s,n,i)=>s+n*P[i][1],0)
-});
-
-const orderDate=o=>o.doneDate||o.date||"";
-
-const doneOrders=()=>Object.values(ALL).filter(o=>o.status==="done");
-
-const ordersForDay=d=>doneOrders().filter(o=>orderDate(o)===d);
-
-function countsForDay(d){
-
-  // Rekod lama digunakan jika dokumen hari tersebut wujud.
-  if(Object.prototype.hasOwnProperty.call(D,d)){
-    return P.map((_,i)=>Number(D[d][i]||0));
-  }
-
-  // Jika tiada rekod lama, kira daripada pesanan yang selesai.
-  const total=P.map(()=>0);
-
-  ordersForDay(d).forEach(o=>{
-    qs(o).forEach((n,i)=>total[i]+=n);
-  });
-
-  return total;
+const todayIso=()=>iso(new Date());
+const bad=e=>{const m="Ralat: "+((e&&(e.code||e.message))||e);$("st").textContent=m;$("omsg").textContent=m};
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lbl=o=>{const a=qs(o);return P.map((p,i)=>a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:"").filter(Boolean).join(", ")||"Belum ada item"};
+//<logic
+function doneOn(d){const m=OM[d.slice(0,7)];return m?Object.values(m.data).filter(o=>o.date===d):[]}
+function totals(d){
+  const a=D[d]?D[d].slice():Z();
+  doneOn(d).forEach(o=>{if(o.src==="orders"||!D[d])qs(o).forEach((n,i)=>{a[i]+=n})});
+  return a;
 }
-
-function bad(e){
-  const m="Ralat: "+((e&&(e.code||e.message))||e);
-  $("st").textContent=m;
-  $("omsg").textContent=m;
+//</logic
+function watch(ym){
+  if(!code||!ym||OM[ym])return;
+  const e={data:{}};OM[ym]=e;
+  e.unsub=onSnapshot(query(collection(db,"shops",code,"orders"),where("date",">=",ym+"-01"),where("date","<=",ym+"-31")),s=>{
+    e.data={};
+    s.forEach(x=>{const v=x.data();if(v.status==="done")e.data[x.id]={id:x.id,...v}});
+    refresh();
+  },bad);
 }
-
-const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
-}[c]));
-
-function lbl(o){
-  const a=qs(o);
-  return P.map((p,i)=>a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:"")
-    .filter(Boolean).join(", ")||"Belum ada item";
+function ensure(){
+  if(!code)return;
+  const need=new Set([todayIso().slice(0,7),cur.slice(0,7)]);
+  if($("m").value)need.add($("m").value);
+  need.forEach(watch);
+  Object.keys(OM).forEach(k=>{if(!need.has(k)){OM[k].unsub();delete OM[k]}});
 }
-
-/* PAPARAN HARIAN */
+function refresh(){render();renderOrders();if(inMonth)renderMonth()}
 function render(){
   $("d").value=cur;
-
-  const a=countsForDay(cur);
-  const t=sum(a);
-
-  $("u").textContent=t.u+" unit";
-  $("r").textContent="RM"+t.r;
-
-  $("list").innerHTML=P.map((p,i)=>`
-    <div class="row">
-      <div class="n">
-        <span>${esc(p[0])}</span>
-        <em>RM${p[1]}</em>
-      </div>
-      <div class="c">${a[i]}</div>
-    </div>
-  `).join("");
+  const b=D[cur]||Z(),a=totals(cur),t=sum(a);
+  $("u").textContent=t.u+" unit";$("r").textContent="RM"+t.r;
+  $("list").innerHTML=P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}${a[i]>b[i]?" · "+(a[i]-b[i])+" dari pesanan":""}</em></div><button class="minus" data-i="${i}" data-s="-1" aria-label="Kurang">−</button><div class="c">${a[i]}</div><button class="plus" data-i="${i}" data-s="1" aria-label="Tambah">+</button></div>`).join("");
 }
-
-/* PAPARAN PESANAN */
-function renderOrders(){
-
-  const open=Object.values(OO).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-
-  $("olist").innerHTML=open.length?open.map(o=>{
-    const a=qs(o);
-    const t=sum(a);
-    const on=act===o.id;
-
-    let h=`
-      <div class="oc">
-        <button class="oh" data-h="${o.id}">
-          <b><span>${esc(o.name)}</span><span>RM${t.r}</span></b>
-          <small>${esc(lbl(o))}</small>
-        </button>`;
-
-    if(on){
-      h+='<div class="ob">'+P.map((p,i)=>`
-        <div class="row">
-          <div class="n"><span>${esc(p[0])}</span><em>RM${p[1]}</em></div>
-          <button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button>
-          <div class="c">${a[i]}</div>
-          <button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button>
-        </div>
-      `).join("")+`
-        <div class="acts">
-          <button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button>
-        </div>
-        <div class="acts">
-          <button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button>
-          <button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button>
-        </div>
-      </div>`;
-    }
-
-    return h+"</div>";
-  }).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
-
-  $("oall").classList.toggle("hide",!open.length);
-  $("oall").textContent=allArm
-    ?"Tekan lagi untuk padam "+open.length+" pesanan"
-    :"Padam semua pesanan belum siap ("+open.length+")";
-
-  /* PESANAN SELESAI HARI INI */
-  const dn=ordersForDay(todayIso()).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
-
-  $("dsub").textContent=dn.length
-    ?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`
-    :"";
-
-  $("dlist").innerHTML=dn.map(o=>`
-    <div class="oc">
-      <div class="oh">
-        <b><span>${esc(o.name)}</span><span>RM${sum(qs(o)).r}</span></b>
-        <small>${esc(lbl(o))}</small>
-      </div>
-      <div class="ob">
-        <div class="acts">
-          <button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button>
-        </div>
-      </div>
-    </div>
-  `).join("");
-}
-
-/* LAPORAN BULANAN */
 function renderMonth(){
-
-  const m=$("m").value;
-  let U=0,R=0,h="";
-
-  const dates=new Set();
-
-  Object.keys(D).forEach(d=>{
-    if(d.startsWith(m))dates.add(d);
+  const m=$("m").value;let U=0,R=0,h="";
+  const ds=new Set(Object.keys(D).filter(k=>k.startsWith(m)));
+  if(OM[m])Object.values(OM[m].data).forEach(o=>{if(o.date&&o.date.startsWith(m))ds.add(o.date)});
+  [...ds].sort().forEach(k=>{
+    const t=sum(totals(k));if(!t.u)return;U+=t.u;R+=t.r;
+    h+=`<div class="day"><span>${k.slice(8)}/${k.slice(5,7)}</span><span>${t.u} unit · RM${t.r}</span></div>`;
   });
-
-  doneOrders().forEach(o=>{
-    const d=orderDate(o);
-    if(d&&d.startsWith(m))dates.add(d);
-  });
-
-  [...dates].sort().forEach(d=>{
-
-    const a=countsForDay(d);
-    const t=sum(a);
-
-    if(!t.u)return;
-
-    U+=t.u;
-    R+=t.r;
-
-    h+=`
-      <div class="day">
-        <span>${d.slice(8)}/${d.slice(5,7)}</span>
-        <span>${t.u} unit · RM${t.r}</span>
-      </div>`;
-  });
-
-  $("mu").textContent=U+" unit";
-  $("mr").textContent="RM"+R;
+  $("mu").textContent=U+" unit";$("mr").textContent="RM"+R;
   $("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
 }
-
-/* SAMBUNGAN FIREBASE */
-function connect(){
-
-  if(unsubOrders){
-    unsubOrders();
-    unsubOrders=null;
-  }
-
-  if(unsubDays){
-    unsubDays();
-    unsubDays=null;
-  }
-
-  OO={};
-  ALL={};
-  D={};
-
-  render();
-  renderOrders();
-
-  if(!code){
-    $("gate").classList.remove("hide");
-    $("st").textContent="Belum disambungkan";
-    return;
-  }
-
-  $("gate").classList.add("hide");
-  $("st").textContent="Menyambung…";
-
-  // BACA REKOD LAMA
-  const dc=collection(db,"shops",code,"days");
-
-  unsubDays=onSnapshot(dc,s=>{
-
-    D={};
-
-    s.forEach(x=>{
-      const v=x.data();
-
-      D[x.id]=P.map((_,i)=>
-        Math.max(0,Number(v["p"+i]||0))
-      );
-    });
-
-    render();
-
-    if(inMonth)renderMonth();
-
-  },bad);
-
-  // BACA PESANAN
-  const oc=collection(db,"shops",code,"orders");
-
-  unsubOrders=onSnapshot(oc,s=>{
-
-    ALL={};
-    OO={};
-
-    s.forEach(x=>{
-      const o={id:x.id,...x.data()};
-
-      ALL[x.id]=o;
-
-      if(o.status==="open"){
-        OO[x.id]=o;
-      }
-    });
-
-    $("st").textContent=s.metadata.fromCache
-      ?"v9 · Offline, akan sync nanti"
-      :"v9 · Tersambung";
-
-    render();
-    renderOrders();
-
-    if(inMonth)renderMonth();
-
-  },bad);
+function renderOrders(){
+  const open=Object.values(OO).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  $("olist").innerHTML=open.length?open.map(o=>{
+    const a=qs(o),t=sum(a),on=act===o.id;
+    let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small></button>`;
+    if(on){h+='<div class="ob">'+P.map((p,i)=>`<div class="row"><div class="n"><span>${p[0]}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
+    return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
+  $("oall").classList.toggle("hide",!open.length);
+  $("oall").textContent=allArm?"Tekan lagi untuk padam "+open.length+" pesanan":"Padam semua pesanan belum siap ("+open.length+")";
+  const td=todayIso(),dn=doneOn(td).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
+  const ig=o=>!(o.src==="orders"||!D[td]);
+  $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
+  $("dnote").textContent=dn.some(ig)?"Pesanan bertanda * belum masuk jumlah Hari ini kerana tarikh ini sudah ada rekod lama. Tekan Kosongkan hari ini (tab Hari ini) untuk guna pesanan.":"";
+  $("dlist").innerHTML=dn.map(o=>`<div class="oc"><div class="oh"><b><span>${esc(o.name)}${ig(o)?" *":""}</span><span>RM${sum(qs(o)).r}</span></b><small>${esc(lbl(o))}</small></div><div class="ob"><div class="acts"><button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button></div></div></div>`).join("");
 }
-
-/* MASUK KOD KEDAI */
+function connect(){
+  if(unsub){unsub();unsub=null}
+  if(uo){uo();uo=null}
+  Object.values(OM).forEach(e=>e.unsub());OM={};
+  D={};OO={};render();renderOrders();
+  if(!code){$("gate").classList.remove("hide");return}
+  $("gate").classList.add("hide");$("st").textContent="Menyambung…";
+  unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
+    D={};
+    s.forEach(x=>{const v=x.data();D[x.id]=P.map((_,i)=>Math.max(0,v["p"+i]||0))});
+    $("st").textContent=s.metadata.fromCache?"v8 · Offline, akan sync nanti":"v8 · Tersambung";
+    refresh();
+  },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
+  uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
+  ensure();
+}
 $("go").onclick=()=>{
-
   const c=$("kod").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
-
-  if(c.length<6){
-    $("err").textContent="Kod mesti sekurang-kurangnya 6 huruf atau nombor.";
-    return;
-  }
-
-  code=c;
-  ls.set(KC,c);
-  $("err").textContent="";
-
-  try{
-    connect();
-  }catch(e){
-    $("err").textContent="Ralat: "+((e&&e.message)||e);
-    $("gate").classList.remove("hide");
-  }
+  if(c.length<6){$("err").textContent="Kod mesti sekurang-kurangnya 6 huruf atau nombor.";return}
+  code=c;ls.set(KC,c);$("err").textContent="";try{connect()}catch(e){$("err").textContent="Ralat: "+((e&&e.message)||e);$("gate").classList.remove("hide")}
 };
-
-$("kod").addEventListener("keydown",e=>{
-  if(e.key==="Enter")$("go").click();
-});
-
-/* BUKA PESANAN BARU */
 $("nb").onclick=()=>{
   if(!code)return;
-
-  const n=Object.keys(OO).length+ordersForDay(todayIso()).length+1;
-  const name=$("nm").value.trim()||
-    "Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
-
+  const td=todayIso(),n=Object.keys(OO).length+doneOn(td).length+1;
+  const name=$("nm").value.trim()||"Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
   const r=doc(collection(db,"shops",code,"orders"));
-
-  const o={
-    name,
-    status:"open",
-    date:todayIso(),
-    createdAt:Date.now()
-  };
-
-  P.forEach((_,i)=>o["p"+i]=0);
-
-  setDoc(r,o).then(()=>{
-    act=r.id;
-    renderOrders();
-  }).catch(bad);
-
-  $("nm").value="";
+  const o={name,status:"open",date:td,createdAt:Date.now()};P.forEach((_,i)=>{o["p"+i]=0});
+  setDoc(r,o).catch(bad);act=r.id;$("nm").value="";
 };
-
-/* TINDAKAN PESANAN BELUM SELESAI */
 $("olist").onclick=e=>{
-
-  const b=e.target.closest("button");
-  if(!b||!code)return;
-
+  const b=e.target.closest("button");if(!b||!code)return;
   const d=b.dataset;
-
-  if(d.h){
-    act=act===d.h?null:d.h;
-    cancelId=null;
-    clrId=null;
-    renderOrders();
-    return;
-  }
-
-  if(d.i!==undefined){
-    const o=OO[d.o];
-    if(!o)return;
-
-    const i=Number(d.i);
-    const s=Number(d.s);
-
-    if(s<0&&(Number(o["p"+i]||0)<=0))return;
-
-    setDoc(oref(d.o),{
-      ["p"+i]:increment(s)
-    },{merge:true}).catch(bad);
-
-    return;
-  }
-
+  if(d.h){act=act===d.h?null:d.h;cancelId=null;clrId=null;renderOrders();return}
+  if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true}).catch(bad);return}
   if(d.z){
-
-    if(clrId!==d.z){
-      clrId=d.z;
-      renderOrders();
-
-      setTimeout(()=>{
-        if(clrId===d.z){
-          clrId=null;
-          renderOrders();
-        }
-      },3000);
-
-      return;
-    }
-
-    clrId=null;
-
-    const z={};
-    P.forEach((_,i)=>z["p"+i]=0);
-
-    setDoc(oref(d.z),z,{merge:true}).catch(bad);
-    renderOrders();
-    return;
+    if(clrId!==d.z){clrId=d.z;renderOrders();setTimeout(()=>{if(clrId===d.z){clrId=null;renderOrders()}},3000);return}
+    clrId=null;const z={};P.forEach((_,i)=>{z["p"+i]=0});setDoc(oref(d.z),z,{merge:true}).catch(bad);renderOrders();return
   }
-
   if(d.c){
-
-    if(cancelId!==d.c){
-      cancelId=d.c;
-      renderOrders();
-
-      setTimeout(()=>{
-        if(cancelId===d.c){
-          cancelId=null;
-          renderOrders();
-        }
-      },3000);
-
-      return;
-    }
-
-    cancelId=null;
-    if(act===d.c)act=null;
-
-    deleteDoc(oref(d.c)).catch(bad);
-    return;
+    if(cancelId!==d.c){cancelId=d.c;renderOrders();setTimeout(()=>{if(cancelId===d.c){cancelId=null;renderOrders()}},3000);return}
+    cancelId=null;if(act===d.c)act=null;deleteDoc(oref(d.c)).catch(bad);return
   }
-
   if(d.f){
-
-    const o=OO[d.f];
-    if(!o)return;
-
-    const a=qs(o);
-
-    if(!sum(a).u){
-      $("omsg").textContent="Pesanan kosong. Tambah item dulu.";
-      setTimeout(()=>{$("omsg").textContent=""},3000);
-      return;
-    }
-
-    updateDoc(oref(d.f),{
-      status:"done",
-      doneAt:Date.now(),
-      doneDate:todayIso()
-    }).then(()=>{
-      if(act===d.f)act=null;
-    }).catch(bad);
+    const o=OO[d.f];if(!o)return;
+    if(!sum(qs(o)).u){$("omsg").textContent="Pesanan kosong. Tambah item dulu.";setTimeout(()=>{$("omsg").textContent=""},3000);return}
+    setDoc(oref(d.f),{status:"done",doneAt:Date.now(),doneDate:todayIso(),date:todayIso(),src:"orders"},{merge:true}).catch(bad);
+    if(act===d.f)act=null;
   }
 };
-
-/* PADAM SEMUA PESANAN BELUM SELESAI */
 $("oall").onclick=()=>{
   if(!code)return;
-
-  if(!allArm){
-    allArm=true;
-    renderOrders();
-
-    setTimeout(()=>{
-      if(allArm){
-        allArm=false;
-        renderOrders();
-      }
-    },3000);
-
-    return;
-  }
-
-  allArm=false;
-
-  const w=writeBatch(db);
-
-  Object.keys(OO).forEach(id=>{
-    w.delete(oref(id));
-  });
-
-  w.commit().then(()=>{
-    act=null;
-  }).catch(bad);
+  if(!allArm){allArm=true;renderOrders();setTimeout(()=>{if(allArm){allArm=false;renderOrders()}},3000);return}
+  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit().catch(bad);act=null;renderOrders();
 };
-
-/* BUKA SEMULA PESANAN SELESAI */
 $("dlist").onclick=e=>{
-
-  const b=e.target.closest("button");
-  if(!b||!code||!b.dataset.r)return;
-
-  const o=ALL[b.dataset.r];
-  if(!o||o.status!=="done")return;
-
-  updateDoc(oref(o.id),{
-    status:"open",
-    doneAt:null,
-    doneDate:null
-  }).then(()=>{
-    act=o.id;
-  }).catch(bad);
-};
-
-/* TUKAR KOD KEDAI */
-$("chg").onclick=()=>{
-
-  if(unsubOrders){
-    unsubOrders();
-    unsubOrders=null;
+  const b=e.target.closest("button");if(!b||!code||!b.dataset.r)return;
+  const o=doneOn(todayIso()).find(x=>x.id===b.dataset.r);if(!o)return;
+  const w=writeBatch(db);
+  w.update(oref(o.id),{status:"open",doneAt:null});
+  if(o.src!=="orders"){
+    const dd=o.doneDate||o.date;
+    if(D[dd]){const dec={};qs(o).forEach((n,i)=>{if(n)dec["p"+i]=increment(-n)});if(Object.keys(dec).length)w.set(ref(dd),dec,{merge:true})}
   }
-
-  if(unsubDays){
-    unsubDays();
-    unsubDays=null;
-  }
-
-  ls.del(KC);
-  code=null;
-  $("kod").value="";
-  $("st").textContent="Belum disambungkan";
-  $("gate").classList.remove("hide");
-
-  OO={};
-  ALL={};
-  D={};
-
-  render();
-  renderOrders();
+  w.commit().catch(bad);act=o.id;
 };
-
-/* TARIKH HARIAN */
-$("d").onchange=e=>{
-  if(e.target.value){
-    cur=e.target.value;
-    render();
-  }
+$("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
+$("list").onclick=e=>{
+  const b=e.target.closest("button");if(!b||!code)return;
+  const i=+b.dataset.i,s=+b.dataset.s,base=D[cur];
+  if(s<0&&(!base||base[i]<=0))return;
+  if(base){setDoc(ref(cur),{["p"+i]:increment(s)},{merge:true}).catch(bad);return}
+  const z={};
+  P.forEach((_,k)=>{z["p"+k]=doneOn(cur).filter(o=>o.src!=="orders").reduce((t,o)=>t+(o["p"+k]||0),0)});
+  z["p"+i]+=s;setDoc(ref(cur),z).catch(bad);
 };
-
-function shift(n){
-  const x=new Date(cur+"T12:00:00");
-  x.setDate(x.getDate()+n);
-  cur=iso(x);
-  render();
-}
-
-$("prev").onclick=()=>shift(-1);
-$("next").onclick=()=>shift(1);
-
-/* TAB */
-function tab(n){
-
-  inMonth=n===2;
-
-  ["v1","v2","v3"].forEach((v,k)=>{
-    $(v).classList.toggle("hide",n!==k+1);
-  });
-
-  ["t1","t2","t3"].forEach((t,k)=>{
-    $(t).classList.toggle("on",n===k+1);
-  });
-
-  if(n===2)renderMonth();
-  if(n===3)renderOrders();
-}
-
-$("t1").onclick=()=>tab(1);
-$("t2").onclick=()=>tab(2);
-$("t3").onclick=()=>tab(3);
-
-$("m").value=todayIso().slice(0,7);
-$("m").onchange=renderMonth;
-
-/* MULA APLIKASI */
+$("d").onchange=e=>{if(e.target.value){cur=e.target.value;ensure();render()}};
+function shift(n){const x=new Date(cur+"T12:00:00");x.setDate(x.getDate()+n);cur=iso(x);ensure();render()}
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
+let armed=false;
+$("clr").onclick=()=>{
+  if(!armed){armed=true;$("clr").textContent="Tekan lagi untuk sahkan";setTimeout(()=>{armed=false;$("clr").textContent="Kosongkan hari ini"},3000);return}
+  armed=false;$("clr").textContent="Kosongkan hari ini";if(code)deleteDoc(ref(cur)).catch(bad);
+};
+function tab(n){inMonth=n==2;["v1","v2","v3"].forEach((v,k)=>$(v).classList.toggle("hide",n!=k+1));["t1","t2","t3"].forEach((t,k)=>$(t).classList.toggle("on",n==k+1));if(n==2){ensure();renderMonth()}if(n==3)renderOrders()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+$("m").value=cur.slice(0,7);$("m").onchange=()=>{ensure();renderMonth()};
 connect();
-
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-}
-
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
