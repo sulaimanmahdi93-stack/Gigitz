@@ -20,7 +20,7 @@ h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
 #st{font-size:13px;opacity:.85}
 .link{background:none;border:0;color:inherit;font:inherit;font-size:13px;text-decoration:underline;padding:4px 0}
 .tabs{display:flex;gap:8px;margin-top:12px}
-.tabs button{flex:1;padding:10px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:inherit;font:inherit;font-weight:700}
+.tabs button{flex:1;padding:10px 5px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:inherit;font:inherit;font-weight:700;font-size:14px}
 .tabs button.on{background:var(--gold);color:var(--on-gold)}
 main{padding:16px}
 .date{display:flex;gap:8px;align-items:center;margin-bottom:12px}
@@ -63,6 +63,24 @@ main{padding:16px}
 .nw input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
 .nw button{padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:var(--on-gold);font:inherit;font-weight:800}
 .sub{margin:16px 0 8px;color:var(--mute);font-size:14px;font-weight:700}
+.stockform{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.stockform h3{margin:0 0 10px}
+.stockform input,.stockform select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px;min-width:0}
+.stockgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.primary{width:100%;padding:12px;border:0;border-radius:12px;background:var(--brand);color:var(--on-brand);font:inherit;font-weight:800}
+.stockcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+.stockhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.stockhead strong{font-size:17px}
+.stockbalance{font-size:25px;font-weight:800;color:var(--brand)}
+@media(prefers-color-scheme:dark){.stockbalance{color:#8bc6a2}}
+.stockmeta{font-size:13px;color:var(--mute);margin-top:3px}
+.stockactions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.stockactions button{flex:1;min-width:90px;padding:10px 8px;border:0;border-radius:10px;font:inherit;font-weight:700;background:var(--line);color:var(--ink)}
+.stockactions .use{background:var(--brand);color:white}
+.stockactions .del{color:var(--red)}
+.stockhistory{font-size:12px;color:var(--mute);margin-top:8px;white-space:pre-line}
+.pdfbtn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--brand);color:white;font:inherit;font-weight:800;margin:10px 0}
+@media print{body{max-width:none;background:#fff;color:#111;padding:0}header,#gate,#v1,#v3,#chg,#pdf{display:none!important}main{padding:0}#v2{display:block!important}.tot,.day{break-inside:avoid;background:#fff;color:#111;border:1px solid #bbb}.tot b{color:#111}#days:before{content:"Laporan Jualan Bulanan";display:block;font-size:22px;font-weight:bold;margin:15px 0}.printnote{display:block!important}}
 </style>
 </head>
 <body>
@@ -75,7 +93,7 @@ main{padding:16px}
 </div></div>
 <header>
   <div class="top"><h1>Gigitz Jualan</h1><span id="st">Menyambung…</span></div>
-  <div class="tabs"><button id="t1" class="on">Hari ini</button><button id="t3">Pesanan</button><button id="t2">Bulan</button></div>
+  <div class="tabs"><button id="t1" class="on">Hari ini</button><button id="t3">Pesanan</button><button id="t2">Bulan</button><button id="t4">Stock</button></div>
 </header>
 <main>
   <section id="v1">
@@ -97,14 +115,33 @@ main{padding:16px}
     <div class="date"><input type="month" id="m"></div>
     <div class="tot"><div><small id="mu">0 unit</small><b id="mr">RM0</b></div><small>Jualan bulan ini</small></div>
     <div id="days"></div>
+    <button class="pdfbtn" id="pdf">⬇ Muat turun laporan PDF</button>
+    <div class="printnote" style="display:none;font-size:12px;margin-top:10px">Laporan dijana daripada rekod Gigitz Jualan.</div>
     <button class="link" id="chg" style="margin-top:16px;color:var(--mute)">Tukar kod kedai</button>
+  </section>
+  <section id="v4" class="hide">
+    <div class="tot"><div><small>Jumlah baki stok</small><b id="stockTotal">0</b></div><small>Semua barang</small></div>
+    <div class="stockform">
+      <h3 id="stockFormTitle">Tambah barang</h3>
+      <input id="stockName" placeholder="Nama barang (contoh: Ayam mentah)" maxlength="80">
+      <div class="stockgrid">
+        <select id="stockUnit"><option value="unit">Unit</option><option value="kg">Kilogram (kg)</option><option value="g">Gram (g)</option><option value="liter">Liter</option><option value="ml">Mililiter (ml)</option><option value="botol">Botol</option><option value="paket">Paket</option><option value="kotak">Kotak</option><option value="ikat">Ikat</option></select>
+        <input id="stockQty" type="number" min="0" step="0.01" placeholder="Jumlah restock">
+      </div>
+      <button class="primary" id="saveStock">Simpan barang</button>
+      <button class="link hide" id="cancelStockEdit" style="color:var(--mute);margin-top:8px">Batal edit</button>
+    </div>
+    <div class="sub">Senarai stok</div>
+    <div id="stockList"><div class="empty">Memuatkan stok…</div></div>
+    <div class="sub">Sejarah pergerakan stok</div>
+    <div id="stockHistory"><div class="empty">Belum ada rekod stok.</div></div>
   </section>
 </main>
 <script type="module">
 let A,F;
 try{[A,F]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")])}
 catch(e){document.getElementById("err").textContent="Tak dapat muat Firebase: "+((e&&e.message)||e);throw e}
-const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,query,where,writeBatch,collection,doc,onSnapshot,setDoc,deleteDoc,increment}=F;
+const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,query,where,writeBatch,collection,doc,onSnapshot,setDoc,deleteDoc,increment,addDoc,orderBy,limit}=F;
 const cfg={apiKey:"AIzaSyDyTb9e8JV4R5wIDW01NB4QDQQ_X-q6RfQ",authDomain:"gigitz-77c46.firebaseapp.com",projectId:"gigitz-77c46",storageBucket:"gigitz-77c46.firebasestorage.app",messagingSenderId:"721740291100",appId:"1:721740291100:web:d8f21fce5048838c46d3d9"};
 const app=A.initializeApp(cfg);
 let db;
@@ -117,8 +154,11 @@ const Z=()=>P.map(()=>0);
 const qs=o=>P.map((_,i)=>Math.max(0,o["p"+i]||0));
 const sum=a=>({u:a.reduce((s,n)=>s+n,0),r:a.reduce((s,n,i)=>s+n*P[i][1],0)});
 let cur=iso(new Date()),code=ls.get(KC),D={},OO={},OM={},unsub=null,uo=null,inMonth=false,act=null,cancelId=null,clrId=null,allArm=false;
+let stockItems={},stockUnsub=null,moves={},movesUnsub=null,editingStock=null;
 const ref=d=>doc(db,"shops",code,"days",d);
 const oref=id=>doc(db,"shops",code,"orders",id);
+const stockCol=()=>collection(db,"shops",code,"stock");
+const moveCol=()=>collection(db,"shops",code,"stockMovements");
 const todayIso=()=>iso(new Date());
 const bad=e=>{const m="Ralat: "+((e&&(e.code||e.message))||e);$("st").textContent=m;$("omsg").textContent=m};
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -180,21 +220,76 @@ function renderOrders(){
   $("dnote").textContent=dn.some(ig)?"Pesanan bertanda * belum masuk jumlah Hari ini kerana tarikh ini sudah ada rekod lama. Tekan Kosongkan hari ini (tab Hari ini) untuk guna pesanan.":"";
   $("dlist").innerHTML=dn.map(o=>`<div class="oc"><div class="oh"><b><span>${esc(o.name)}${ig(o)?" *":""}</span><span>RM${sum(qs(o)).r}</span></b><small>${esc(lbl(o))}</small></div><div class="ob"><div class="acts"><button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button></div></div></div>`).join("");
 }
+function renderStock(){
+  const items=Object.entries(stockItems).map(([id,v])=>({id,...v})).sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  const total=items.reduce((s,x)=>s+Math.max(0,Number(x.restock||0)-Number(x.used||0)),0);
+  $("stockTotal").textContent=Number.isInteger(total)?total:total.toFixed(2);
+  $("stockList").innerHTML=items.length?items.map(x=>{
+    const rest=Number(x.restock||0),used=Number(x.used||0),bal=rest-used;
+    return `<div class="stockcard"><div class="stockhead"><div><strong>${esc(x.name)}</strong><div class="stockmeta">Restock: ${rest} ${esc(x.unit||"unit")} · Digunakan: ${used} ${esc(x.unit||"unit")}</div></div><div style="text-align:right"><div class="stockbalance">${bal}</div><div class="stockmeta">Baki ${esc(x.unit||"unit")}</div></div></div><div class="stockactions"><button class="use" data-restock="${x.id}">+ Restock</button><button data-use="${x.id}">− Digunakan</button><button data-editstock="${x.id}">Edit</button><button class="del" data-delstock="${x.id}">Padam</button></div></div>`;
+  }).join(""):'<div class="empty">Belum ada barang. Tekan borang di atas untuk tambah barang.</div>';
+  const hist=Object.values(moves).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,30);
+  $("stockHistory").innerHTML=hist.length?hist.map(x=>`<div class="day"><span>${esc(x.name||"Barang")}<small style="display:block;color:var(--mute)">${new Date(x.at||Date.now()).toLocaleString("ms-MY")} · ${esc(x.type||"")}</small></span><span>${x.type==="Guna"?"−":"+"}${x.qty} ${esc(x.unit||"")}</span></div>`).join(""):'<div class="empty">Belum ada rekod stok.</div>';
+}
+function watchStock(){
+  if(!code)return;
+  if(stockUnsub)stockUnsub();if(movesUnsub)movesUnsub();
+  stockUnsub=onSnapshot(stockCol(),s=>{stockItems={};s.forEach(d=>stockItems[d.id]=d.data());renderStock()},bad);
+  movesUnsub=onSnapshot(query(moveCol(),orderBy("at","desc"),limit(100)),s=>{moves={};s.forEach(d=>moves[d.id]=d.data());renderStock()},e=>{bad(e);});
+}
+function resetStockForm(){editingStock=null;$("stockName").value="";$("stockUnit").value="unit";$("stockQty").value="";$("stockFormTitle").textContent="Tambah barang";$("saveStock").textContent="Simpan barang";$("cancelStockEdit").classList.add("hide")}
+async function logStock(id,name,unit,qty,type){
+  await addDoc(moveCol(),{itemId:id,name,unit,qty,type,at:Date.now()});
+}
+$("saveStock").onclick=async()=>{
+  if(!code)return;
+  const name=$("stockName").value.trim(),unit=$("stockUnit").value,qty=Number($("stockQty").value||0);
+  if(!name){alert("Masukkan nama barang.");return}
+  if(!Number.isFinite(qty)||qty<0){alert("Jumlah restock tidak sah.");return}
+  try{
+    if(editingStock){await setDoc(doc(stockCol(),editingStock),{name,unit,updatedAt:Date.now()},{merge:true})}
+    else{
+      const r=doc(stockCol());await setDoc(r,{name,unit,restock:qty,used:0,createdAt:Date.now(),updatedAt:Date.now()});
+      if(qty>0)await logStock(r.id,name,unit,qty,"Restock");
+    }
+    resetStockForm();
+  }catch(e){bad(e)}
+};
+$("cancelStockEdit").onclick=resetStockForm;
+$("stockList").onclick=async e=>{
+  const b=e.target.closest("button");if(!b||!code)return;
+  const d=b.dataset;
+  try{
+    if(d.editstock){const x=stockItems[d.editstock];if(!x)return;editingStock=d.editstock;$("stockName").value=x.name||"";$("stockUnit").value=x.unit||"unit";$("stockQty").value="";$("stockFormTitle").textContent="Edit nama / unit barang";$("saveStock").textContent="Simpan perubahan";$("cancelStockEdit").classList.remove("hide");$("stockName").scrollIntoView({behavior:"smooth",block:"center"});return}
+    if(d.delstock){if(!confirm("Padam barang ini? Sejarah pergerakan stok yang lepas dikekalkan."))return;await deleteDoc(doc(stockCol(),d.delstock));return}
+    if(d.restock||d.use){
+      const id=d.restock||d.use,x=stockItems[id];if(!x)return;
+      const type=d.restock?"Restock":"Guna",promptText=type==="Restock"?"Masukkan jumlah restock:":"Masukkan jumlah barang digunakan:";
+      const raw=prompt(promptText);if(raw===null)return;const qty=Number(raw);
+      if(!Number.isFinite(qty)||qty<=0){alert("Masukkan jumlah lebih daripada 0.");return}
+      const currentRest=Number(x.restock||0),currentUsed=Number(x.used||0),balance=currentRest-currentUsed;
+      if(type==="Guna"&&qty>balance){alert("Jumlah digunakan melebihi baki stok ("+balance+" "+(x.unit||"unit")+").");return}
+      const patch=type==="Restock"?{restock:increment(qty),updatedAt:Date.now()}:{used:increment(qty),updatedAt:Date.now()};
+      await setDoc(doc(stockCol(),id),patch,{merge:true});await logStock(id,x.name,x.unit||"unit",qty,type);
+    }
+  }catch(e){bad(e)}
+};
 function connect(){
   if(unsub){unsub();unsub=null}
   if(uo){uo();uo=null}
+  if(stockUnsub){stockUnsub();stockUnsub=null}if(movesUnsub){movesUnsub();movesUnsub=null}
   Object.values(OM).forEach(e=>e.unsub());OM={};
-  D={};OO={};render();renderOrders();
+  D={};OO={};stockItems={};moves={};render();renderOrders();renderStock();
   if(!code){$("gate").classList.remove("hide");return}
   $("gate").classList.add("hide");$("st").textContent="Menyambung…";
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};
     s.forEach(x=>{const v=x.data();D[x.id]=P.map((_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v8 · Offline, akan sync nanti":"v8 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v9 · Offline, akan sync nanti":"v9 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
-  ensure();
+  ensure();watchStock();
 }
 $("go").onclick=()=>{
   const c=$("kod").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,"");
@@ -263,9 +358,34 @@ $("clr").onclick=()=>{
   if(!armed){armed=true;$("clr").textContent="Tekan lagi untuk sahkan";setTimeout(()=>{armed=false;$("clr").textContent="Kosongkan hari ini"},3000);return}
   armed=false;$("clr").textContent="Kosongkan hari ini";if(code)deleteDoc(ref(cur)).catch(bad);
 };
-function tab(n){inMonth=n==2;["v1","v2","v3"].forEach((v,k)=>$(v).classList.toggle("hide",n!=k+1));["t1","t2","t3"].forEach((t,k)=>$(t).classList.toggle("on",n==k+1));if(n==2){ensure();renderMonth()}if(n==3)renderOrders()}
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+function tab(n){inMonth=n==2;["v1","v2","v3","v4"].forEach((v,k)=>$(v).classList.toggle("hide",n!=k+1));["t1","t2","t3","t4"].forEach((t,k)=>$(t).classList.toggle("on",n==k+1));if(n==2){ensure();renderMonth()}if(n==3)renderOrders();if(n==4)renderStock()}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);$("t4").onclick=()=>tab(4);
 $("m").value=cur.slice(0,7);$("m").onchange=()=>{ensure();renderMonth()};
+$("pdf").onclick=()=>{
+  const m=$("m").value;if(!m){alert("Pilih bulan dahulu.");return}
+  ensure();renderMonth();
+  const [yy,mm]=m.split("-"),monthName=new Date(Number(yy),Number(mm)-1,1).toLocaleDateString("ms-MY",{month:"long",year:"numeric"});
+  const rows=[],productTotals=P.map(()=>0);let totalU=0,totalR=0;
+  const ds=new Set(Object.keys(D).filter(k=>k.startsWith(m)));
+  if(OM[m])Object.values(OM[m].data).forEach(o=>{if(o.date&&o.date.startsWith(m))ds.add(o.date)});
+  [...ds].sort().forEach(day=>{const a=totals(day),t=sum(a);if(t.u){rows.push({day,a,u:t.u,r:t.r});totalU+=t.u;totalR+=t.r;a.forEach((n,i)=>productTotals[i]+=n)}});
+  const productRows=P.map((p,i)=>({name:p[0],qty:productTotals[i],price:p[1],amount:productTotals[i]*p[1]})).filter(x=>x.qty);
+  const w=window.open("","_blank");if(!w){alert("Benarkan pop-up untuk memuat turun PDF. Kemudian tekan butang ini semula.");return}
+  const money=n=>"RM"+Number(n).toFixed(2);
+  w.document.write(`<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Laporan Gigitz ${m}</title><style>
+  @page{size:A4;margin:16mm}body{font:12px Arial,sans-serif;color:#17251c}h1{font-size:22px;margin:0 0 5px}h2{font-size:15px;margin:22px 0 8px}.muted{color:#667269}.summary{display:flex;gap:12px;margin:18px 0}.box{border:1px solid #ccd5ce;padding:12px;flex:1;border-radius:8px}.big{font-size:20px;font-weight:bold;margin-top:5px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #d7ddd8;padding:8px;text-align:left}th{background:#edf2ed}.right{text-align:right}.total{font-weight:bold;background:#f3f5f2}.foot{margin-top:28px;font-size:10px;color:#667269}@media print{button{display:none}}</style></head><body>
+  <h1>Gigitz Jualan</h1><div class="muted">Laporan jualan bulanan · ${esc(monthName)}</div>
+  <div class="summary"><div class="box">Jumlah unit<div class="big">${totalU}</div></div><div class="box">Jumlah jualan<div class="big">${money(totalR)}</div></div></div>
+  <h2>Pecahan jualan mengikut produk</h2><table><thead><tr><th>Produk</th><th class="right">Harga/unit</th><th class="right">Kuantiti</th><th class="right">Jumlah</th></tr></thead><tbody>
+  ${productRows.length?productRows.map(x=>`<tr><td>${esc(x.name)}</td><td class="right">${money(x.price)}</td><td class="right">${x.qty}</td><td class="right">${money(x.amount)}</td></tr>`).join(""):'<tr><td colspan="4">Tiada jualan</td></tr>'}
+  <tr class="total"><td colspan="2">Jumlah</td><td class="right">${totalU}</td><td class="right">${money(totalR)}</td></tr></tbody></table>
+  <h2>Rekod jualan mengikut tarikh</h2><table><thead><tr><th>Tarikh</th><th class="right">Unit</th><th class="right">Jumlah jualan</th></tr></thead><tbody>
+  ${rows.length?rows.map(x=>`<tr><td>${x.day.split("-").reverse().join("/")}</td><td class="right">${x.u}</td><td class="right">${money(x.r)}</td></tr>`).join(""):'<tr><td colspan="3">Tiada jualan untuk bulan ini</td></tr>'}
+  <tr class="total"><td>Jumlah bulanan</td><td class="right">${totalU}</td><td class="right">${money(totalR)}</td></tr></tbody></table>
+  <div class="foot">Dijana oleh Gigitz Jualan · ${new Date().toLocaleString("ms-MY")}</div>
+  <script>window.onload=()=>{setTimeout(()=>window.print(),350)};<\/script></body></html>`);
+  w.document.close();
+};
 connect();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
