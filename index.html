@@ -300,11 +300,13 @@ function renderMonth(){
   $("mu").textContent=U+" unit";$("mr").textContent="RM"+R;
   $("days").innerHTML=h||'<div class="empty">Belum ada jualan bulan ini.</div>';
 }
+const tm=ms=>ms?new Date(ms).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur",day:"2-digit",month:"2-digit",year:"numeric",hour:"numeric",minute:"2-digit"}):"";
+const dur=(a,b)=>{if(!a||!b||b<a)return "";const m=Math.round((b-a)/60000);return m<60?m+" min":Math.floor(m/60)+" j "+(m%60)+" min"};
 function renderOrders(){
   const open=Object.values(OO).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   $("olist").innerHTML=open.length?open.map(o=>{
     const a=qs(o),t=sum(a),on=act===o.id;
-    let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small></button>`;
+    let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small>${o.createdAt?`<small style="display:block">Dibuka ${tm(o.createdAt)}</small>`:""}</button>`;
     if(on){h+='<div class="ob">'+P.map((p,i)=>({p,i})).filter(x=>x.p[2]!==false).map(({p,i})=>`<div class="row"><div class="n"><span>${esc(p[0])}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
     return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
   $("oall").classList.toggle("hide",!open.length);
@@ -313,7 +315,7 @@ function renderOrders(){
   const ig=o=>!(o.src==="orders"||!D[td]);
   $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
   $("dnote").textContent=dn.some(ig)?"Pesanan bertanda * belum masuk jumlah Hari ini kerana tarikh ini sudah ada rekod lama. Tekan Kosongkan hari ini (tab Hari ini) untuk guna pesanan.":"";
-  $("dlist").innerHTML=dn.map(o=>`<div class="oc"><div class="oh"><b><span>${esc(o.name)}${ig(o)?" *":""}</span><span>RM${sum(qs(o)).r}</span></b><small>${esc(lbl(o))}</small></div><div class="ob"><div class="acts"><button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button><button class="can" data-x="${o.id}">${deleteDoneArm===o.id?"Tekan lagi untuk padam":"Padam pesanan"}</button></div></div></div>`).join("");
+  $("dlist").innerHTML=dn.map(o=>`<div class="oc"><div class="oh"><b><span>${esc(o.name)}${ig(o)?" *":""}</span><span>RM${sum(qs(o)).r}</span></b><small>${esc(lbl(o))}</small>${o.createdAt?`<small style="display:block">Dibuka ${tm(o.createdAt)}</small>`:""}${o.doneAt?`<small style="display:block">Siap ${tm(o.doneAt)}${o.createdAt&&dur(o.createdAt,o.doneAt)?" · "+dur(o.createdAt,o.doneAt):""}</small>`:""}</div><div class="ob"><div class="acts"><button class="can" style="color:var(--ink)" data-r="${o.id}">Buka semula / tambah item</button><button class="can" data-x="${o.id}">${deleteDoneArm===o.id?"Tekan lagi untuk padam":"Padam pesanan"}</button></div></div></div>`).join("");
 }
 function renderMenuAdmin(){
   const box=$("menuAdminList");if(!box)return;
@@ -515,7 +517,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v19 · Offline, akan sync nanti":"v19 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v20 · Offline, akan sync nanti":"v20 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
