@@ -386,8 +386,8 @@ function renderStock(){
     const rest=Number(x.restock||0),man=Number(x.used||0),au=AU[x.id]||0,used=r2(man+au),bal=r2(rest-used);
     return `<div class="stockcard"><div class="stockhead"><div><strong>${esc(x.name)}</strong><div class="stockmeta">Restock: ${rest} ${esc(x.unit||"unit")} · Digunakan: ${used} ${esc(x.unit||"unit")}${au?" (jualan "+au+" + manual "+man+")":""}</div></div><div style="text-align:right"><div class="stockbalance">${bal}</div><div class="stockmeta">Baki ${esc(x.unit||"unit")}</div></div></div><div class="stockactions"><button class="use" data-restock="${x.id}">+ Restock</button><button data-use="${x.id}">− Digunakan</button><button data-editstock="${x.id}">Edit</button><button class="del" data-delstock="${x.id}">Padam</button></div></div>`;
   }).join(""):'<div class="empty">Belum ada barang. Tekan borang di atas untuk tambah barang.</div>';
-  const hist=Object.values(moves).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,30);
-  $("stockHistory").innerHTML=hist.length?hist.map(x=>`<div class="day"><span>${esc(x.name||"Barang")}<small style="display:block;color:var(--mute)">${new Date(x.at||Date.now()).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur"})} · ${esc(x.type||"")}</small></span><span>${x.type==="Guna"?"−":"+"}${x.qty} ${esc(x.unit||"")}</span></div>`).join(""):'<div class="empty">Belum ada rekod stok.</div>';
+  const hist=[...Object.values(moves),...autoLines()].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
+  $("stockHistory").innerHTML=hist.length?hist.map(x=>`<div class="day"><span>${esc(x.name||"Barang")}<small style="display:block;color:var(--mute)">${x.day?x.day.split("-").reverse().join("/"):new Date(x.at||Date.now()).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur"})} · ${esc(x.type||"")}</small></span><span>${x.type==="Guna"||x.day?"−":"+"}${x.qty} ${esc(x.unit||"")}</span></div>`).join(""):'<div class="empty">Belum ada rekod stok.</div>';
 }
 // ===== Auto potong stok: dikira daripada rekod jualan (tiada penolakan berganda) =====
 const r2=n=>Math.round((Number(n)||0)*100)/100;
@@ -400,6 +400,19 @@ function autoUsedMap(){
   ds.forEach(d=>{const a=totals(d);L.forEach(([i,l])=>{const n=a[+i]||0;if(n&&l&&l.stock)r[l.stock]=(r[l.stock]||0)+n*(Number(l.mult)||0)})});
   Object.keys(r).forEach(k=>{r[k]=r2(r[k])});
   return r;
+}
+function autoLines(){
+  const out=[];
+  if(!LK||!LK.on||!/^\d{4}-\d{2}-\d{2}$/.test(LK.start||""))return out;
+  const ds=new Set(Object.keys(D).filter(k=>k>=LK.start));
+  Object.values(OM).forEach(e=>Object.values(e.data).forEach(o=>{if(o.date&&o.date>=LK.start)ds.add(o.date)}));
+  const L=Object.entries(LK.links||{});
+  ds.forEach(d=>{
+    const a=totals(d),per={};
+    L.forEach(([i,l])=>{const n=a[+i]||0;if(n&&l&&l.stock)per[l.stock]=(per[l.stock]||0)+n*(Number(l.mult)||0)});
+    Object.entries(per).forEach(([id,q])=>{const it=stockItems[id];if(it&&q)out.push({name:it.name,unit:it.unit,qty:r2(q),type:"Jualan auto",day:d,at:Date.parse(d+"T23:59:59+08:00")})});
+  });
+  return out;
 }
 function suggestLinks(){
   const items=Object.entries(stockItems).map(([id,v])=>({id,n:String(v.name||"").toLowerCase()}));
@@ -502,7 +515,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v18 · Offline, akan sync nanti":"v18 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v19 · Offline, akan sync nanti":"v19 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
