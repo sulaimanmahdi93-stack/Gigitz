@@ -105,6 +105,17 @@ main{padding:16px}
 .stockform input[type=checkbox]{width:auto;margin:0 8px 0 0}
 .stockform textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px;min-height:64px;resize:vertical}
 .ck{display:flex;align-items:center;margin-bottom:6px;font-size:15px}
+/* Tema siap pakai (tambahan): aktif hanya bila html mempunyai kelas theme-on */
+html.theme-dark{color-scheme:dark}
+html.theme-on .stockbalance{color:var(--brand)}
+html.theme-dark .plus,html.theme-dark .primary,html.theme-dark .fin,html.theme-dark .pdfbtn,html.theme-dark .stockactions .use{background:var(--gold);color:var(--on-gold)}
+html.theme-dark .stockbalance{color:var(--gold)}
+.thmgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.thm{border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:8px;text-align:left;font:inherit;font-size:13px;font-weight:700}
+.thm.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.thm .sw{display:flex;height:28px;border-radius:8px;overflow:hidden;border:1px solid rgba(128,128,128,.35);margin-bottom:6px}
+.thm .sw span{flex:1}
+.thm small{display:block;font-weight:400;color:var(--mute);font-size:11px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -196,7 +207,9 @@ main{padding:16px}
     <h3>Rupa app</h3>
     <div class="sub" style="margin-top:0">Logo (di header)</div>
     <div class="srow"><img id="lgprev" class="lgprev hide" alt=""><label class="fbtn" style="flex:none;color:var(--ink)">Pilih logo<input type="file" id="lgfile" accept="image/*" hidden></label><button class="fbtn" id="lgdel" style="color:var(--red)">Buang</button></div>
-    <div class="sub">Tema warna</div>
+    <div class="sub">Tema (8 pilihan)</div>
+    <div class="thmgrid" id="themelist"></div>
+    <div class="sub">Warna tersuai</div>
     <div class="srow" id="presets"></div>
     <div class="srow"><label>Warna utama<input type="color" id="cbrand"></label><label>Warna aksen<input type="color" id="cgold"></label></div>
     <div class="sub">Wallpaper</div>
@@ -517,7 +530,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v20 · Offline, akan sync nanti":"v20 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v22 · Offline, akan sync nanti":"v22 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
@@ -652,8 +665,19 @@ $("pdf").onclick=()=>{
 
 // ===== Tetapan kongsi (admin) - disimpan dalam Firebase =====
 const UIK="gigitz-ui",ADK="gigitz-admin";
-const UIDEF={brand:"",gold:"",logo:"",wp:"",wpo:55,rep:{name:"Gigitz Jualan",ssm:"",addr:"",phone:"",email:"",logoMode:"app",logo2:"",pos:"left",paper:"A4",color:"#1f3a2b",sum:true,prod:true,day:true,sign:false,note:""}};
+const UIDEF={brand:"",gold:"",logo:"",wp:"",wpo:55,theme:"",rep:{name:"Gigitz Jualan",ssm:"",addr:"",phone:"",email:"",logoMode:"app",logo2:"",pos:"left",paper:"A4",color:"#1f3a2b",sum:true,prod:true,day:true,sign:false,note:""}};
 const PRESETS=[["Hijau","#1f3a2b","#f2b705"],["Merah","#8f1d16","#ffd166"],["Oren","#c2410c","#fde047"],["Biru","#1e3a8a","#fbbf24"],["Hitam","#111827","#f59e0b"]];
+// Tema siap pakai (pilihan tambahan; tidak menggantikan tetapan asal). v = pembolehubah CSS, d = tema gelap
+const THEMES={
+classic:{n:"Classic Green",t:"Hijau gelap, emas, putih",d:0,v:{"--bg":"#f4f5f1","--card":"#ffffff","--line":"#dde1d9","--ink":"#1b2a21","--mute":"#667269","--brand":"#1f3a2b","--on-brand":"#ffffff","--gold":"#f2b705","--on-gold":"#2a2000"}},
+minimal:{n:"Minimalist",t:"Putih, kelabu cerah, hitam",d:0,v:{"--bg":"#f5f5f5","--card":"#ffffff","--line":"#e0e0e0","--ink":"#111111","--mute":"#6b6b6b","--brand":"#111111","--on-brand":"#ffffff","--gold":"#d9d9d9","--on-gold":"#111111"}},
+professional:{n:"Professional",t:"Hitam, charcoal, oren",d:1,v:{"--bg":"#15171C","--card":"#222630","--line":"#292D36","--ink":"#FFFFFF","--mute":"#AEB4C0","--brand":"#292D36","--on-brand":"#FFFFFF","--gold":"#F07827","--on-gold":"#FFFFFF"}},
+gold:{n:"Premium Gold",t:"Hitam, emas, champagne",d:1,v:{"--bg":"#0d0d0d","--card":"#1a1a1a","--line":"#2e2a20","--ink":"#f7e7ce","--mute":"#b8a98a","--brand":"#221d10","--on-brand":"#f7e7ce","--gold":"#d4af37","--on-gold":"#111111"}},
+blue:{n:"Modern Blue",t:"Biru navy, biru muda, putih",d:0,v:{"--bg":"#eef4fb","--card":"#ffffff","--line":"#d3e1f1","--ink":"#0b1f3a","--mute":"#5b7090","--brand":"#0b2a5b","--on-brand":"#ffffff","--gold":"#6db3f2","--on-gold":"#06223f"}},
+purple:{n:"Luxury Purple",t:"Ungu gelap, lavender, perak",d:1,v:{"--bg":"#1a1024","--card":"#2a1a3a","--line":"#3b2850","--ink":"#ece8f5","--mute":"#b9b4c9","--brand":"#3d1f5c","--on-brand":"#ece8f5","--gold":"#b9a4f0","--on-gold":"#1a1024"}},
+emerald:{n:"Fresh Emerald",t:"Hijau emerald, putih, kelabu",d:0,v:{"--bg":"#f3f6f5","--card":"#ffffff","--line":"#dce3e1","--ink":"#1f2937","--mute":"#6b7280","--brand":"#047857","--on-brand":"#ffffff","--gold":"#34d399","--on-gold":"#053b2c"}},
+midnight:{n:"Midnight Dark",t:"Hitam pekat, kelabu gelap, neon",d:1,v:{"--bg":"#000000","--card":"#0f1115","--line":"#1c1f26","--ink":"#e8eaed","--mute":"#8a909c","--brand":"#14161b","--on-brand":"#e8eaed","--gold":"#39ff14","--on-gold":"#000000"}}
+};
 function loadUI(){try{const x=JSON.parse(ls.get(UIK)||"{}");return {...UIDEF,...x,rep:{...UIDEF.rep,...(x.rep||{})}}}catch(e){return JSON.parse(JSON.stringify(UIDEF))}}
 let UI=loadUI(),uiUnsubs=[],cloudPin="",cloudLoaded=false;
 function cacheUI(){try{localStorage.setItem(UIK,JSON.stringify(UI))}catch(e){}}
@@ -668,14 +692,33 @@ const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v
 const onC=h=>lum(h)>.4?"#111111":"#ffffff";
 const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||"");
 function applyUI(){
-  const r=document.documentElement.style;
-  [["brand","--brand","--on-brand"],["gold","--gold","--on-gold"]].forEach(([k,v,o])=>{
-    if(okHex(UI[k])){r.setProperty(v,UI[k]);r.setProperty(o,onC(UI[k]))}else{r.removeProperty(v);r.removeProperty(o)}
-  });
-  const tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=okHex(UI.brand)?UI.brand:"#1f3a2b";
+  const r=document.documentElement.style,T=THEMES[UI.theme],rc=document.documentElement.classList;
+  rc.toggle("theme-on",!!T);rc.toggle("theme-dark",!!(T&&T.d));
+  if(T){
+    // Tema siap pakai: hanya override paparan; UI.brand / UI.gold / wallpaper kekal tersimpan
+    Object.keys(T.v).forEach(k=>r.setProperty(k,T.v[k]));
+  }else{
+    ["--bg","--card","--line","--ink","--mute"].forEach(k=>r.removeProperty(k));
+    [["brand","--brand","--on-brand"],["gold","--gold","--on-gold"]].forEach(([k,v,o])=>{
+      if(okHex(UI[k])){r.setProperty(v,UI[k]);r.setProperty(o,onC(UI[k]))}else{r.removeProperty(v);r.removeProperty(o)}
+    });
+  }
+  const tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=T?T.v["--brand"]:(okHex(UI.brand)?UI.brand:"#1f3a2b");
   const hl=$("hlogo");if(/^data:image\//.test(UI.logo||"")){hl.src=UI.logo;hl.classList.remove("hide")}else{hl.removeAttribute("src");hl.classList.add("hide")}
   if(/^data:image\//.test(UI.wp||"")){$("wp").style.backgroundImage='url("'+UI.wp+'")';$("wpo").style.opacity=String(UI.wpo/100)}
   else{$("wp").style.backgroundImage="none";$("wpo").style.opacity="0"}
+  markTheme();
+}
+function markTheme(){
+  const box=$("themelist");if(!box)return;
+  const sw=c=>c.map(x=>`<span style="background:${x}"></span>`).join("");
+  const own=[okHex(UI.brand)?UI.brand:"#1f3a2b",okHex(UI.gold)?UI.gold:"#f2b705"];
+  let h=`<button class="thm${THEMES[UI.theme]?"":" on"}" data-th=""><div class="sw">${sw(own)}</div>Warna saya${THEMES[UI.theme]?"":" ✓"}<small>Asal / warna tersuai</small></button>`;
+  Object.keys(THEMES).forEach(k=>{
+    const T=THEMES[k],v=T.v,on=UI.theme===k;
+    h+=`<button class="thm${on?" on":""}" data-th="${k}"><div class="sw">${sw([v["--bg"],v["--card"],v["--brand"],v["--gold"],v["--ink"]])}</div>${T.n}${on?" ✓":""}<small>${T.t}</small></button>`;
+  });
+  box.innerHTML=h;
 }
 // terima perubahan daripada Firebase (semua telefon)
 function watchUI(){
@@ -684,7 +727,7 @@ function watchUI(){
   uiUnsubs.push(onSnapshot(sdoc("ui"),s=>{
     cloudLoaded=true;const v=s.exists()?s.data():{};cloudPin=v.pinHash||"";
     if(s.metadata.hasPendingWrites)return;
-    if(s.exists()){UI.brand=v.brand||"";UI.gold=v.gold||"";UI.wpo=v.wpo==null?55:Number(v.wpo);UI.rep={...UIDEF.rep,...UI.rep,...(v.rep||{})}}
+    if(s.exists()){UI.brand=v.brand||"";UI.gold=v.gold||"";UI.theme=THEMES[v.theme]?v.theme:"";UI.wpo=v.wpo==null?55:Number(v.wpo);UI.rep={...UIDEF.rep,...UI.rep,...(v.rep||{})}}
     cacheUI();applyUI();
   },()=>{cloudLoaded=true}));
   uiUnsubs.push(onSnapshot(sdoc("logos"),s=>{
@@ -704,7 +747,7 @@ function pushUI(part){
   clearTimeout(svT[part]);
   svT[part]=setTimeout(()=>{
     let data,name=part;
-    if(part==="ui"){const rep={...UI.rep};delete rep.logo2;data={brand:UI.brand,gold:UI.gold,wpo:UI.wpo,rep,updatedAt:Date.now()}}
+    if(part==="ui"){const rep={...UI.rep};delete rep.logo2;data={brand:UI.brand,gold:UI.gold,theme:UI.theme||"",wpo:UI.wpo,rep,updatedAt:Date.now()}}
     else if(part==="logos"){data={logo:UI.logo,logo2:UI.rep.logo2||""}}
     else{data={wp:UI.wp};name="wallpaper"}
     if(JSON.stringify(data).length>900000){alert("Gambar terlalu besar. Cuba gambar lain.");return}
@@ -727,11 +770,20 @@ function fillSet(){
   $("wpr").value=UI.wpo;showPrev("lgprev",UI.logo);showPrev("rlprev",UI.rep.logo2);
   document.querySelectorAll("[data-rep]").forEach(el=>{const v=UI.rep[el.dataset.rep];if(el.type==="checkbox")el.checked=v!==false&&!!v;else el.value=v==null?"":v});
   $("rlrow").classList.toggle("hide",UI.rep.logoMode!=="own");
+  markTheme();
 }
 $("presets").innerHTML=PRESETS.map((p,i)=>`<button class="pre" data-pre="${i}" style="background:${p[1]};color:${onC(p[1])};border-color:${p[2]}">${p[0]}</button>`).join("");
-$("presets").onclick=e=>{const b=e.target.closest("button");if(!b||!isAdmin())return;const p=PRESETS[+b.dataset.pre];UI.brand=p[1];UI.gold=p[2];applyUI();fillSet();pushUI("ui")};
-$("cbrand").oninput=e=>{if(!isAdmin())return;UI.brand=e.target.value;applyUI();pushUI("ui")};
-$("cgold").oninput=e=>{if(!isAdmin())return;UI.gold=e.target.value;applyUI();pushUI("ui")};
+$("presets").onclick=e=>{
+  const b=e.target.closest("button");if(!b||!isAdmin())return;
+  const p=PRESETS[+b.dataset.pre];UI.theme="";UI.brand=p[1];UI.gold=p[2];applyUI();fillSet();pushUI("ui");
+};
+$("themelist").onclick=e=>{
+  const b=e.target.closest("button");if(!b||!isAdmin()||b.dataset.th===undefined)return;
+  // Pilih tema, atau "Warna saya" untuk kembali ke warna asal/tersuai (UI.brand/UI.gold tidak disentuh)
+  UI.theme=THEMES[b.dataset.th]?b.dataset.th:"";applyUI();fillSet();pushUI("ui");
+};
+$("cbrand").oninput=e=>{if(!isAdmin())return;UI.theme="";UI.brand=e.target.value;applyUI();pushUI("ui")};
+$("cgold").oninput=e=>{if(!isAdmin())return;UI.theme="";UI.gold=e.target.value;applyUI();pushUI("ui")};
 $("lgfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!isAdmin())return;try{const d=await readImg(f,256,"image/png");if(tooBig(d))return;UI.logo=d;applyUI();fillSet();pushUI("logos")}catch(x){alert("Gambar tak dapat dibaca.")}};
 $("lgdel").onclick=()=>{if(!isAdmin())return;UI.logo="";applyUI();fillSet();pushUI("logos")};
 $("wpfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!isAdmin())return;try{const d=await readImg(f,900,"image/jpeg",.62);if(tooBig(d))return;UI.wp=d;applyUI();pushUI("wp")}catch(x){alert("Gambar tak dapat dibaca.")}};
@@ -739,7 +791,7 @@ $("wpdel").onclick=()=>{if(!isAdmin())return;UI.wp="";applyUI();pushUI("wp")};
 $("wpr").oninput=e=>{if(!isAdmin())return;UI.wpo=+e.target.value;applyUI();pushUI("ui")};
 $("rlfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!isAdmin())return;try{const d=await readImg(f,300,"image/png");if(tooBig(d))return;UI.rep.logo2=d;fillSet();pushUI("logos")}catch(x){alert("Gambar tak dapat dibaca.")}};
 document.querySelectorAll("[data-rep]").forEach(el=>{el.oninput=el.onchange=()=>{if(!isAdmin())return;UI.rep[el.dataset.rep]=el.type==="checkbox"?el.checked:el.value;pushUI("ui");if(el.dataset.rep==="logoMode")$("rlrow").classList.toggle("hide",el.value!=="own")}});
-$("uireset").onclick=()=>{if(!isAdmin())return;if(!confirm("Kembalikan rupa app (logo, warna, wallpaper) ke asal untuk SEMUA telefon? Maklumat laporan PDF tidak dipadam."))return;UI.brand="";UI.gold="";UI.logo="";UI.wp="";UI.wpo=55;applyUI();fillSet();pushUI("ui");pushUI("logos");pushUI("wp")};
+$("uireset").onclick=()=>{if(!isAdmin())return;if(!confirm("Kembalikan rupa app (logo, warna, wallpaper) ke asal untuk SEMUA telefon? Maklumat laporan PDF tidak dipadam."))return;UI.theme="";UI.brand="";UI.gold="";UI.logo="";UI.wp="";UI.wpo=55;applyUI();fillSet();pushUI("ui");pushUI("logos");pushUI("wp")};
 const pinOk=p=>/^\d{4,8}$/.test((p||"").trim());
 $("pinchg").onclick=async()=>{
   if(!isAdmin())return;
@@ -760,7 +812,7 @@ $("gear").onclick=async()=>{
       if(!pinOk(p)){alert("PIN mesti 4 hingga 8 nombor.");return}
       const h=await sha(p.trim());cloudPin=h;ls.set(ADK,h);
       const rep={...UI.rep};delete rep.logo2;
-      setDoc(sdoc("ui"),{pinHash:h,brand:UI.brand,gold:UI.gold,wpo:UI.wpo,rep,updatedAt:Date.now()},{merge:true}).catch(bad);
+      setDoc(sdoc("ui"),{pinHash:h,brand:UI.brand,gold:UI.gold,theme:UI.theme||"",wpo:UI.wpo,rep,updatedAt:Date.now()},{merge:true}).catch(bad);
       if(UI.logo||UI.rep.logo2)pushUI("logos");
       if(UI.wp)pushUI("wp");
     }else{
