@@ -779,7 +779,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v24 · Offline, akan sync nanti":"v24 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v25 · Offline, akan sync nanti":"v25 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
