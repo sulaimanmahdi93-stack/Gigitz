@@ -1,5 +1,5 @@
 
-const C = "gigitz-v27";
+const C = "gigitz-v26";
 
 const F = [
   "./",
