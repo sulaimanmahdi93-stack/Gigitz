@@ -328,6 +328,14 @@ html.s-glass .row,html.s-glass .day,html.s-glass .oc,html.s-glass .stockform,htm
 #dlist .ob{border-top:0;padding:0 14px 16px}
 html.s-icons #v3 .av{width:46px;height:46px;font-size:26px}
 @media(max-width:360px){#v3 .ob .row{gap:8px;padding:12px 8px}#v3 .nw button{padding:0 14px}}
+
+/* ===== Tab PESANAN ditonjolkan: besar di atas, Hari ini / Bulan / Stock di bawahnya ===== */
+.tabs{flex-wrap:wrap}
+.tabs #t1,.tabs #t2,.tabs #t4{flex:1 1 0;min-width:0}
+.tabs #t3{order:-1;flex:1 1 100%;padding:16px 10px;font-size:clamp(20px,6vw,26px);border-radius:16px;background:rgba(255,255,255,.14);color:inherit;border:3px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.35);letter-spacing:.02em}
+.tabs #t3::before{content:"🛒 "}
+.tabs #t3.on{background:var(--gold);color:var(--on-gold);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.4)}
+html.s-tabs body{padding-bottom:150px}
 </style>
 </head>
 <body>
@@ -779,7 +787,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v25 · Offline, akan sync nanti":"v25 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v26 · Offline, akan sync nanti":"v26 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
@@ -1130,22 +1138,4 @@ $("admlogin").onclick=async()=>{
       if(!pinOk(p)){alert("PIN mesti 4 hingga 8 nombor.");return}
       const h=await sha(p.trim());cloudPin=h;ls.set(ADK,h);
       const rep={...UI.rep};delete rep.logo2;
-      setDoc(sdoc("ui"),{pinHash:h,brand:UI.brand,gold:UI.gold,theme:UI.sh.theme||"",sty:UI.sh.sty,ov:UI.sh.ov,wpo:UI.wpo,rep,updatedAt:Date.now()},{merge:true}).catch(bad);
-      if(UI.logo||UI.rep.logo2)pushUI("logos");
-      if(UI.wp)pushUI("wp");
-    }else{
-      const p=prompt("Masukkan PIN admin:");if(p===null)return;
-      const h=await sha(p.trim());
-      if(h!==cloudPin){alert("PIN salah.");return}
-      ls.set(ADK,h);
-    }
-  }
-  showSettings();
-};
-$("sclose").onclick=()=>$("settings").classList.add("hide");
-applyUI();
-connect();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script>
-</body>
-</html>
+      setDoc(sdoc("ui"),{pinHash:h,brand:UI.brand,gold:UI.gold,theme:UI.sh.theme||"",sty:UI.sh.st
