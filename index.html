@@ -136,6 +136,56 @@ html[data-th=notebook] h1,html[data-th=notebook] .tabs button,html[data-th=noteb
 html[data-th=notebook] .tot{color:#3a2f00}
 html[data-th=notebook] .tabs button{border:2px solid rgba(255,255,255,.6)}
 
+body{background-image:var(--bgimg,none);background-attachment:fixed}
+html[data-th=classic] header{background:linear-gradient(135deg,#1f6b3c,var(--brand))}
+html[data-th=emerald] header{background:linear-gradient(135deg,#10b981,var(--brand))}
+html[data-th=midnight] header{background:linear-gradient(135deg,#1a1d26,#000)}
+html[data-th=gold] header{background:linear-gradient(135deg,#3a2f12,#0d0d0d)}
+html[data-th=anime] header,html[data-th=ocean] header{position:relative}
+html[data-th=anime] .row,html[data-th=anime] .tot,html[data-th=anime] .day,html[data-th=anime] .oc,html[data-th=anime] .stockform,html[data-th=anime] .stockcard{border-radius:26px;border:2px solid #ffb3d6;box-shadow:0 5px 0 rgba(255,143,196,.35)}
+html[data-th=anime] .row button,html[data-th=anime] .primary,html[data-th=anime] .pdfbtn,html[data-th=anime] .nw button,html[data-th=anime] .clear,html[data-th=anime] .acts button,html[data-th=anime] .stockactions button,html[data-th=anime] .fbtn{border-radius:20px}
+html[data-th=anime] .date input,html[data-th=anime] .date button,html[data-th=anime] .nw input,html[data-th=anime] #gate input{border-radius:20px;border:2px solid #ffb3d6}
+html[data-th=anime] header{background:linear-gradient(135deg,#ff8fc4,#c9a7ff);border-radius:0 0 34px 34px}
+html[data-th=anime] header::after{content:'🌸';position:absolute;right:62px;top:8px;font-size:18px}
+html[data-th=anime] h1,html[data-th=anime] .tabs button,html[data-th=anime] .shead h2{font-family:'Patrick Hand','Bricolage Grotesque',sans-serif}
+html[data-th=anime] .tabs button{border-radius:999px;background:rgba(255,255,255,.35)}
+html[data-th=anime] .tabs button.on{background:var(--gold)}
+html[data-th=anime] .tot{background:linear-gradient(135deg,var(--gold),#ffe9a8)}
+html[data-th=anime] .row button{border-radius:50%}
+html[data-th=ocean] .row,html[data-th=ocean] .tot,html[data-th=ocean] .day,html[data-th=ocean] .oc,html[data-th=ocean] .stockform,html[data-th=ocean] .stockcard{border-radius:20px;background:rgba(11,68,104,.72);border:1px solid rgba(120,200,255,.3);box-shadow:0 6px 18px rgba(0,20,40,.35)}
+html[data-th=ocean] .row button,html[data-th=ocean] .primary,html[data-th=ocean] .pdfbtn,html[data-th=ocean] .nw button,html[data-th=ocean] .clear,html[data-th=ocean] .acts button,html[data-th=ocean] .stockactions button,html[data-th=ocean] .fbtn{border-radius:16px}
+html[data-th=ocean] .date input,html[data-th=ocean] .date button,html[data-th=ocean] .nw input,html[data-th=ocean] #gate input{border-radius:16px}
+html[data-th=ocean] header{background:linear-gradient(170deg,#0fa3d9,var(--brand));border-radius:0 0 50% 50%/0 0 28px 28px}
+html[data-th=ocean] header::after{content:'🌊';position:absolute;right:62px;top:8px;font-size:18px}
+html[data-th=ocean] .tabs button{border-radius:999px}
+html[data-th=ocean] .row button{border-radius:50%}
+html[data-th=ocean] .tot{background:linear-gradient(135deg,var(--gold),#ffe08a)}
+
+/* ===== Halaman Tema Pilihan ===== */
+#themepage{position:fixed;inset:0;z-index:10;background:#101114;color:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tph{display:flex;align-items:center;gap:10px;padding:12px;position:sticky;top:0;background:linear-gradient(#101114 85%,rgba(16,17,20,0));z-index:2;flex-wrap:wrap;max-width:520px;margin:0 auto}
+.tph .bk{width:40px;height:40px;border-radius:50%;border:0;background:#2a2c31;color:#fff;font-size:20px}
+.tph h2{margin:0;font-size:20px;flex:1}
+.tph .sv{border:0;border-radius:999px;background:#fbbf24;color:#2a2000;font:inherit;font-weight:800;padding:10px 16px}
+.tph p{flex:1 1 100%;margin:0;color:#aeb4c0;font-size:13px}
+#themegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 12px 40px;max-width:520px;margin:0 auto}
+.tc{background:#1b1d22;border:2px solid #2c2f36;border-radius:16px;padding:8px;color:#fff;text-align:left;font:inherit}
+.tc.on{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.4)}
+.mp{border-radius:12px;padding:6px;height:190px;overflow:hidden;font-size:9px}
+.mph{display:flex;justify-content:space-between;align-items:center;border-radius:8px;padding:5px 6px;font-size:10px}
+.mpt{display:flex;gap:3px;margin:5px 0}
+.mpt i{flex:1;font-style:normal;text-align:center;border-radius:6px;padding:3px 0;font-size:7.5px;font-weight:700}
+.mpg{border-radius:8px;padding:6px 7px}
+.mpg b{display:block;font-size:15px;line-height:1.1}
+.mpg small{display:block;font-size:7.5px}
+.mpr{border-radius:8px;margin-top:6px;padding:2px 6px}
+.mpr p{display:flex;justify-content:space-between;margin:0;padding:4px 0;font-size:8.5px;font-weight:700;border-bottom:1px solid rgba(128,128,128,.25)}
+.tcl{display:flex;gap:8px;align-items:center;margin-top:8px}
+.rd{width:22px;height:22px;border-radius:50%;border:2px solid #7a7f8a;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;color:#2a2000}
+.tc.on .rd{background:#fbbf24;border-color:#fbbf24}
+.tcl b{font-size:13px;display:block}
+.tcl small{color:#aeb4c0;font-size:11px;display:block}
+
 /* ===== Bentuk unik setiap tema ===== */
 html[data-th=classic] .row,html[data-th=classic] .tot,html[data-th=classic] .day,html[data-th=classic] .oc,html[data-th=classic] .stockform,html[data-th=classic] .stockcard{border-radius:16px;border-left:5px solid var(--gold)}
 html[data-th=classic] .row button,html[data-th=classic] .primary,html[data-th=classic] .pdfbtn,html[data-th=classic] .nw button,html[data-th=classic] .clear,html[data-th=classic] .acts button,html[data-th=classic] .stockactions button,html[data-th=classic] .fbtn{border-radius:12px}
@@ -269,6 +319,7 @@ html.s-glass .row,html.s-glass .day,html.s-glass .oc,html.s-glass .stockform,htm
     <div class="date"><button id="prev" aria-label="Hari sebelum">‹</button><input type="date" id="d"><button id="next" aria-label="Hari selepas">›</button></div>
     <div class="tot"><div><small id="u">0 unit</small><b id="r">RM0</b></div><small>Jualan hari ini</small></div>
     <div id="list"></div>
+    <button class="qorder" id="qorder">🛒 Buka Pesanan</button>
     <button class="primary" id="toggleMenuManager" style="margin:10px 0">⚙ Urus Menu</button>
     <div id="menuManager" class="stockform hide">
       <h3 id="menuFormTitle">Tambah menu baharu</h3>
@@ -334,8 +385,8 @@ html.s-glass .row,html.s-glass .day,html.s-glass .oc,html.s-glass .stockform,htm
   <div class="stockform">
     <h3>Rupa saya</h3>
     <div class="stockmeta" style="margin-bottom:8px">Pilihan rupa di sini untuk telefon ni sahaja. Pihak lain boleh pilih rupa sendiri tanpa ganggu awak.</div>
-    <div class="sub" style="margin-top:0">Tema (10 pilihan)</div>
-    <div class="thmgrid" id="themelist"></div>
+    <div class="sub" style="margin-top:0">Tema (13 pilihan)</div>
+    <button class="primary" id="openthemes">🎨 Pilih tema · <span id="curtheme"></span></button>
     <button class="clear" id="mereset" style="color:var(--ink)">Guna rupa lalai kedai</button>
   </div>
   <div class="stockform">
@@ -348,6 +399,10 @@ html.s-glass .row,html.s-glass .day,html.s-glass .oc,html.s-glass .stockform,htm
     <div class="stockgrid"><div><div class="stockmeta">Kepadatan</div><select data-sty="dens"><option value="">Biasa</option><option value="compact">Padat</option><option value="comfy">Selesa</option></select></div><div><div class="stockmeta">Saiz tulisan</div><select data-sty="font"><option value="">Biasa</option><option value="s">Kecil</option><option value="l">Besar</option></select></div></div>
     <label class="ck" style="margin-top:6px"><input type="checkbox" data-sty="tabs">Tab di bawah skrin</label>
     <label class="ck"><input type="checkbox" data-sty="glass">Kesan kaca (cantik bila ada wallpaper)</label>
+    <label class="ck"><input type="checkbox" data-sty="gloss">Kilau glossy (kad &amp; butang berkilat)</label>
+    <label class="ck"><input type="checkbox" data-sty="icons">Ikon makanan pada produk</label>
+    <label class="ck"><input type="checkbox" data-sty="qbtn">Butang Buka Pesanan di skrin Hari ini</label>
+    <button class="primary" id="glossset" style="margin-top:8px">✨ Pakai rupa glossy lengkap</button>
   </div>
   <div class="stockform">
     <h3>Warna pilihan sendiri</h3>
@@ -400,6 +455,7 @@ html.s-glass .row,html.s-glass .day,html.s-glass .oc,html.s-glass .stockform,htm
     <textarea data-rep="note" placeholder="Nota di bawah laporan (pilihan)" maxlength="250"></textarea>
   </div>
 </div></div>
+<div id="themepage" class="hide"><div class="tph"><button class="bk" id="tpback" aria-label="Kembali">←</button><h2>🎨 Tema Pilihan</h2><button class="sv" id="tpsave">✓ Simpan Tema</button><p>Pilih tema kegemaran anda. Tema ini hanya mengubah paparan pada telefon ini.</p></div><div id="themegrid"></div></div>
 <script type="module">
 let A,F;
 try{[A,F]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")])}
@@ -431,6 +487,7 @@ const todayIso=myToday;
 const bad=e=>{const m="Ralat: "+((e&&(e.code||e.message))||e);$("st").textContent=m;$("omsg").textContent=m};
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const lbl=o=>{const a=qs(o);return P.map((p,i)=>a[i]?p[0]+" RM"+p[1]+" ×"+a[i]:"").filter(Boolean).join(", ")||"Belum ada item"};
+const emo=n=>{n=String(n||"").toLowerCase();return n.includes("combo")?"🍱":n.includes("sosej")?"🌭":n.includes("ayam")?"🍗":(n.includes("cheese")||n.includes("korean"))?"🧀":"🍽️"};
 //<logic
 function doneOn(d){const m=OM[d.slice(0,7)];return m?Object.values(m.data).filter(o=>o.date===d):[]}
 function totals(d){
@@ -461,7 +518,7 @@ function render(){
   $("d").value=cur;
   const b=P.map((_,i)=>(D[cur]&&D[cur][i])||0),a=totals(cur),t=sum(a);
   $("u").textContent=t.u+" unit";$("r").textContent="RM"+t.r;
-  $("list").innerHTML=P.map((p,i)=>({p,i})).filter(x=>x.p[2]!==false).map(({p,i})=>`<div class="row"><div class="n"><span>${esc(p[0])}</span><em>RM${Number(p[1]).toFixed(2).replace(/\\.00$/,"")}${a[i]>b[i]?" · "+(a[i]-b[i])+" dari pesanan":""}</em></div><button class="minus" data-i="${i}" data-s="-1" aria-label="Kurang">−</button><div class="c">${a[i]}</div><button class="plus" data-i="${i}" data-s="1" aria-label="Tambah">+</button></div>`).join("")||'<div class="empty">Tiada menu aktif. Tekan Urus Menu untuk tambah menu.</div>';
+  $("list").innerHTML=P.map((p,i)=>({p,i})).filter(x=>x.p[2]!==false).map(({p,i})=>`<div class="row"><span class="av">${emo(p[0])}</span><div class="n"><span>${esc(p[0])}</span><em>RM${Number(p[1]).toFixed(2).replace(/\\.00$/,"")}${a[i]>b[i]?" · "+(a[i]-b[i])+" dari pesanan":""}</em></div><button class="minus" data-i="${i}" data-s="-1" aria-label="Kurang">−</button><div class="c">${a[i]}</div><button class="plus" data-i="${i}" data-s="1" aria-label="Tambah">+</button></div>`).join("")||'<div class="empty">Tiada menu aktif. Tekan Urus Menu untuk tambah menu.</div>';
   renderMenuAdmin();
 }
 function renderMonth(){
@@ -482,7 +539,7 @@ function renderOrders(){
   $("olist").innerHTML=open.length?open.map(o=>{
     const a=qs(o),t=sum(a),on=act===o.id;
     let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small>${o.createdAt?`<small style="display:block">Dibuka ${tm(o.createdAt)}</small>`:""}</button>`;
-    if(on){h+='<div class="ob">'+P.map((p,i)=>({p,i})).filter(x=>x.p[2]!==false).map(({p,i})=>`<div class="row"><div class="n"><span>${esc(p[0])}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
+    if(on){h+='<div class="ob">'+P.map((p,i)=>({p,i})).filter(x=>x.p[2]!==false).map(({p,i})=>`<div class="row"><span class="av">${emo(p[0])}</span><div class="n"><span>${esc(p[0])}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
     return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
   $("oall").classList.toggle("hide",!open.length);
   $("oall").textContent=allArm?"Tekan lagi untuk padam "+open.length+" pesanan":"Padam semua pesanan belum siap ("+open.length+")";
@@ -561,11 +618,12 @@ function renderStock(){
   $("stockTotal").textContent=Number.isInteger(total)?total:total.toFixed(2);
   $("stockList").innerHTML=items.length?items.map(x=>{
     const rest=Number(x.restock||0),man=Number(x.used||0),au=AU[x.id]||0,used=r2(man+au),bal=r2(rest-used);
-    return `<div class="stockcard"><div class="stockhead"><div><strong>${esc(x.name)}</strong><div class="stockmeta">Restock: ${rest} ${esc(x.unit||"unit")} · Digunakan: ${used} ${esc(x.unit||"unit")}${au?" (jualan "+au+" + manual "+man+")":""}</div></div><div style="text-align:right"><div class="stockbalance">${bal}</div><div class="stockmeta">Baki ${esc(x.unit||"unit")}</div></div></div><div class="stockactions"><button class="use" data-restock="${x.id}">+ Restock</button><button data-use="${x.id}">− Digunakan</button><button data-editstock="${x.id}">Edit</button><button class="del" data-delstock="${x.id}">Padam</button></div></div>`;
+    return `<div class="stockcard"><div class="stockhead"><div><strong>${esc(x.name)}</strong><div class="stockmeta">Restock: ${rest} ${esc(x.unit||"unit")} · Digunakan: ${used} ${esc(x.unit||"unit")}${au?" (jualan "+au+" + manual "+man+")":""}</div><div class="stockmeta">🕒 Restock terakhir: ${lastRs(x)}</div></div><div style="text-align:right"><div class="stockbalance">${bal}</div><div class="stockmeta">Baki ${esc(x.unit||"unit")}</div></div></div><div class="stockactions"><button class="use" data-restock="${x.id}">+ Restock</button><button data-use="${x.id}">− Digunakan</button><button data-editstock="${x.id}">Edit</button><button class="del" data-delstock="${x.id}">Padam</button></div></div>`;
   }).join(""):'<div class="empty">Belum ada barang. Tekan borang di atas untuk tambah barang.</div>';
   const hist=[...Object.values(moves),...autoLines()].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
   $("stockHistory").innerHTML=hist.length?hist.map(x=>`<div class="day"><span>${esc(x.name||"Barang")}<small style="display:block;color:var(--mute)">${x.day?x.day.split("-").reverse().join("/"):new Date(x.at||Date.now()).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur"})} · ${esc(x.type||"")}</small></span><span>${x.type==="Guna"||x.day?"−":"+"}${x.qty} ${esc(x.unit||"")}</span></div>`).join(""):'<div class="empty">Belum ada rekod stok.</div>';
 }
+function lastRs(x){let t=Number(x.lastRestockAt||0);Object.values(moves).forEach(m=>{if(m.itemId===x.id&&m.type==="Restock"&&(m.at||0)>t)t=m.at});return t?tm(t):"belum ada rekod"}
 // ===== Auto potong stok: dikira daripada rekod jualan (tiada penolakan berganda) =====
 const r2=n=>Math.round((Number(n)||0)*100)/100;
 function autoUsedMap(){
@@ -652,7 +710,7 @@ $("saveStock").onclick=async()=>{
   try{
     if(editingStock){await setDoc(doc(stockCol(),editingStock),{name,unit,updatedAt:Date.now()},{merge:true})}
     else{
-      const r=doc(stockCol());await setDoc(r,{name,unit,restock:qty,used:0,createdAt:Date.now(),updatedAt:Date.now()});
+      const r=doc(stockCol());await setDoc(r,{name,unit,restock:qty,used:0,createdAt:Date.now(),updatedAt:Date.now(),...(qty>0?{lastRestockAt:Date.now()}:{})});
       if(qty>0)await logStock(r.id,name,unit,qty,"Restock");
     }
     resetStockForm();
@@ -672,7 +730,7 @@ $("stockList").onclick=async e=>{
       if(!Number.isFinite(qty)||qty<=0){alert("Masukkan jumlah lebih daripada 0.");return}
       const currentRest=Number(x.restock||0),currentUsed=Number(x.used||0)+(autoUsedMap()[id]||0),balance=r2(currentRest-currentUsed);
       if(type==="Guna"&&qty>balance){alert("Jumlah digunakan melebihi baki stok ("+balance+" "+(x.unit||"unit")+").");return}
-      const patch=type==="Restock"?{restock:increment(qty),updatedAt:Date.now()}:{used:increment(qty),updatedAt:Date.now()};
+      const patch=type==="Restock"?{restock:increment(qty),lastRestockAt:Date.now(),updatedAt:Date.now()}:{used:increment(qty),updatedAt:Date.now()};
       await setDoc(doc(stockCol(),id),patch,{merge:true});await logStock(id,x.name,x.unit||"unit",qty,type);
     }
   }catch(e){bad(e)}
@@ -692,7 +750,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v23 · Offline, akan sync nanti":"v23 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v24 · Offline, akan sync nanti":"v24 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
@@ -808,7 +866,27 @@ $("pdf").onclick=()=>{
   w.document.write(`<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Laporan ${esc(R.name||"Gigitz")} ${m}</title><style>
   @page{size:${paper};margin:${paper==="A5"?"10mm":"16mm"}}body{font:${paper==="A5"?"10.5px":"12px"} Arial,sans-serif;color:#17251c}
   .hd{display:flex;gap:14px;align-items:center;padding-bottom:12px;border-bottom:3px solid ${tc};margin-bottom:14px}.hd.right{flex-direction:row-reverse;text-align:right}.hd.center{flex-direction:column;text-align:center}.hd img{max-height:72px;max-width:170px;object-fit:contain}.co b{font-size:17px;color:${tc}}.co div{margin-top:2px;color:#444}
-  h1{font-size:20px;margin:0 0 4px;color:${tc}}h2{font-size:15px;margin:22px 0 8px;color:${tc}}.muted{color:#667269}.summary{display:flex;gap:12px;margin:18px 0}.box{border:1px solid #ccd5ce;padding:12px;flex:1;border-radius:8px}.big{font-size:20px;font-weight:bold;margin-top:5px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #d7ddd8;padding:8px;text-align:left}th{background:#edf2ed}.right{text-align:right}.total{font-weight:bold;background:#f3f5f2}.note{margin-top:18px;white-space:pre-line}.sign{display:flex;gap:30px;margin-top:50px}.sign div{flex:1;border-top:1px solid #333;padding-top:5px;text-align:center}.foot{margin-top:28px;font-size:10px;color:#667269}@media print{button{display:none}}</style></head><body>
+  h1{font-size:20px;margin:0 0 4px;color:${tc}}h2{font-size:15px;margin:22px 0 8px;color:${tc}}.muted{color:#667269}.summary{display:flex;gap:12px;margin:18px 0}.box{border:1px solid #ccd5ce;padding:12px;flex:1;border-radius:8px}.big{font-size:20px;font-weight:bold;margin-top:5px}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #d7ddd8;padding:8px;text-align:left}th{background:#edf2ed}.right{text-align:right}.total{font-weight:bold;background:#f3f5f2}.note{margin-top:18px;white-space:pre-line}.sign{display:flex;gap:30px;margin-top:50px}.sign div{flex:1;border-top:1px solid #333;padding-top:5px;text-align:center}.foot{margin-top:28px;font-size:10px;color:#667269}@media print{button{display:none}}
+/* Sunset Coral */
+html[data-th=coral] .row,html[data-th=coral] .tot,html[data-th=coral] .day,html[data-th=coral] .oc,html[data-th=coral] .stockform,html[data-th=coral] .stockcard{border-radius:22px;border:2px solid #fff;box-shadow:0 8px 18px rgba(229,84,95,.22)}
+html[data-th=coral] .row button,html[data-th=coral] .primary,html[data-th=coral] .pdfbtn,html[data-th=coral] .nw button,html[data-th=coral] .clear,html[data-th=coral] .acts button,html[data-th=coral] .stockactions button,html[data-th=coral] .fbtn{border-radius:18px}
+html[data-th=coral] header{background:linear-gradient(135deg,#ff7a85,var(--brand));border-radius:0 0 32px 32px}
+html[data-th=coral] .tabs button{border-radius:999px;background:rgba(255,255,255,.35)}
+html[data-th=coral] .tabs button.on{background:#fff;color:var(--brand)}
+html[data-th=coral] .tot{background:linear-gradient(135deg,#fff,var(--gold))}
+/* Rupa glossy: ikon, kilau, butang Buka Pesanan */
+.av{display:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);align-items:center;justify-content:center;font-size:21px;flex:none}
+html.s-icons .av{display:flex}
+html.s-icons.s-grid #list .row .av,html.s-icons.s-grid .ob .row .av{display:none}
+html.s-compact .av{width:30px;height:30px;font-size:17px}
+.qorder{display:none;width:100%;padding:14px;border:0;border-radius:999px;background:var(--gold);color:var(--on-gold);font:inherit;font-weight:800;margin:10px 0}
+html.s-qbtn .qorder{display:block}
+html.s-gloss .row,html.s-gloss .day,html.s-gloss .oc,html.s-gloss .stockform,html.s-gloss .stockcard{background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 18px rgba(0,0,0,.18);border-color:color-mix(in srgb,var(--gold) 35%,var(--line))}
+html.s-gloss .tot{background-image:linear-gradient(135deg,rgba(255,255,255,.38),rgba(255,255,255,0) 60%);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+html.s-gloss header{background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
+html.s-gloss .tabs button.on{box-shadow:0 0 12px var(--gold)}
+html.s-gloss .primary,html.s-gloss .fin,html.s-gloss .qorder,html.s-gloss .nw button,html.s-gloss .pdfbtn{background-image:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0));box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+</style></head><body>
   ${hd}
   <h1>Laporan Jualan Bulanan</h1><div class="muted">${esc(monthName)}</div>
   ${R.sum!==false?`<div class="summary"><div class="box">Jumlah unit<div class="big">${totalU}</div></div><div class="box">Jumlah jualan<div class="big">${money(totalR)}</div></div></div>`:""}
@@ -827,21 +905,27 @@ $("pdf").onclick=()=>{
 
 // ===== Tetapan kongsi (admin) - disimpan dalam Firebase =====
 const UIK="gigitz-ui",ADK="gigitz-admin";
-const UIDEF={brand:"",gold:"",logo:"",wp:"",wpo:55,theme:"",sty:{shape:"",layout:"",dens:"",font:"",tabs:false,glass:false},ov:{bg:"",card:"",ink:"",brand:"",gold:""},sh:{theme:"",sty:{shape:"",layout:"",dens:"",font:"",tabs:false,glass:false},ov:{bg:"",card:"",ink:"",brand:"",gold:""}},rep:{name:"Gigitz Jualan",ssm:"",addr:"",phone:"",email:"",logoMode:"app",logo2:"",pos:"left",paper:"A4",color:"#1f3a2b",sum:true,prod:true,day:true,sign:false,note:""}};
+const UIDEF={brand:"",gold:"",logo:"",wp:"",wpo:55,theme:"",sty:{shape:"",layout:"",dens:"",font:"",tabs:false,glass:false,icons:false,gloss:false,qbtn:false},ov:{bg:"",card:"",ink:"",brand:"",gold:""},sh:{theme:"",sty:{shape:"",layout:"",dens:"",font:"",tabs:false,glass:false,icons:false,gloss:false,qbtn:false},ov:{bg:"",card:"",ink:"",brand:"",gold:""}},rep:{name:"Gigitz Jualan",ssm:"",addr:"",phone:"",email:"",logoMode:"app",logo2:"",pos:"left",paper:"A4",color:"#1f3a2b",sum:true,prod:true,day:true,sign:false,note:""}};
 const PRESETS=[["Hijau","#1f3a2b","#f2b705"],["Merah","#8f1d16","#ffd166"],["Oren","#c2410c","#fde047"],["Biru","#1e3a8a","#fbbf24"],["Hitam","#111827","#f59e0b"]];
 // Tema siap pakai (pilihan tambahan; tidak menggantikan tetapan asal). v = pembolehubah CSS, d = tema gelap
 const THEMES={
-classic:{n:"Classic Green",t:"Hijau gelap, emas, putih",d:0,v:{"--bg":"#f4f5f1","--card":"#ffffff","--line":"#dde1d9","--ink":"#1b2a21","--mute":"#667269","--brand":"#1f3a2b","--on-brand":"#ffffff","--gold":"#f2b705","--on-gold":"#2a2000"}},
+classic:{n:"Classic Green",t:"Hijau elegan dan moden",d:1,v:{"--bg":"#0b1f14","--card":"#14301f","--line":"#1f4a30","--ink":"#ffffff","--mute":"#a8c4b0","--brand":"#14532d","--on-brand":"#ffffff","--gold":"#f2b705","--on-gold":"#2a2000"}},
 minimal:{n:"Minimalist",t:"Putih, kelabu cerah, hitam",d:0,v:{"--bg":"#f5f5f5","--card":"#ffffff","--line":"#e0e0e0","--ink":"#111111","--mute":"#6b6b6b","--brand":"#111111","--on-brand":"#ffffff","--gold":"#d9d9d9","--on-gold":"#111111"}},
 professional:{n:"Professional",t:"Hitam, charcoal, oren",d:1,v:{"--bg":"#15171C","--card":"#222630","--line":"#292D36","--ink":"#FFFFFF","--mute":"#AEB4C0","--brand":"#292D36","--on-brand":"#FFFFFF","--gold":"#F07827","--on-gold":"#FFFFFF"}},
 gold:{n:"Premium Gold",t:"Hitam, emas, champagne",d:1,v:{"--bg":"#0d0d0d","--card":"#1a1a1a","--line":"#2e2a20","--ink":"#f7e7ce","--mute":"#b8a98a","--brand":"#221d10","--on-brand":"#f7e7ce","--gold":"#d4af37","--on-gold":"#111111"}},
 blue:{n:"Modern Blue",t:"Biru navy, biru muda, putih",d:0,v:{"--bg":"#eef4fb","--card":"#ffffff","--line":"#d3e1f1","--ink":"#0b1f3a","--mute":"#5b7090","--brand":"#0b2a5b","--on-brand":"#ffffff","--gold":"#6db3f2","--on-gold":"#06223f"}},
 purple:{n:"Luxury Purple",t:"Ungu gelap, lavender, perak",d:1,v:{"--bg":"#1a1024","--card":"#2a1a3a","--line":"#3b2850","--ink":"#ece8f5","--mute":"#b9b4c9","--brand":"#3d1f5c","--on-brand":"#ece8f5","--gold":"#b9a4f0","--on-gold":"#1a1024"}},
 emerald:{n:"Fresh Emerald",t:"Hijau emerald, putih, kelabu",d:0,v:{"--bg":"#f3f6f5","--card":"#ffffff","--line":"#dce3e1","--ink":"#1f2937","--mute":"#6b7280","--brand":"#047857","--on-brand":"#ffffff","--gold":"#34d399","--on-gold":"#053b2c"}},
-midnight:{n:"Midnight Dark",t:"Hitam pekat, kelabu gelap, neon",d:1,v:{"--bg":"#000000","--card":"#0f1115","--line":"#1c1f26","--ink":"#e8eaed","--mute":"#8a909c","--brand":"#14161b","--on-brand":"#e8eaed","--gold":"#39ff14","--on-gold":"#000000"}},
+midnight:{n:"Midnight Neon",t:"Hitam neon berani",d:1,v:{"--bg":"#000000","--card":"#0f1115","--line":"#1c1f26","--ink":"#e8eaed","--mute":"#8a909c","--brand":"#14161b","--on-brand":"#e8eaed","--gold":"#39ff14","--on-gold":"#000000"}},
+coral:{n:"Sunset Coral",t:"Koral hangat dan segar",d:0,v:{"--bg":"#ffe4e6","--card":"#fff5f5","--line":"#fbc9cf","--ink":"#5a1f2b","--mute":"#a8606c","--brand":"#e5545f","--on-brand":"#ffffff","--gold":"#ffb4b8","--on-gold":"#5a1f2b"}},
+ocean:{n:"Ocean Breeze",t:"Biru laut menenangkan",d:1,v:{"--bg":"#052b45","--card":"#0b4468","--line":"#14618a","--ink":"#e8f8ff","--mute":"#9fd0e6","--brand":"#0a5f8f","--on-brand":"#ffffff","--gold":"#ffc83d","--on-gold":"#2a2000"}},
+anime:{n:"Anime Pastel",t:"Pastel lembut dan comel",d:0,v:{"--bg":"#ffe3f1","--card":"#fff8fc","--line":"#f7c6dd","--ink":"#4a2740","--mute":"#9a6a8a","--brand":"#ec6fb0","--on-brand":"#ffffff","--gold":"#ffcf5c","--on-gold":"#4a3200"}},
 manga:{n:"Manga",t:"Hitam putih, titik screentone, merah",d:0,v:{"--bg":"#f7f7f7","--card":"#ffffff","--line":"#d4d4d4","--ink":"#000000","--mute":"#444444","--brand":"#000000","--on-brand":"#ffffff","--gold":"#e60012","--on-gold":"#ffffff"}},
 notebook:{n:"Cartoon Notebook",t:"Buku nota bergaris, pen biru, highlighter",d:0,v:{"--bg":"#fffdf2","--card":"#fffef9","--line":"#c5d5f0","--ink":"#243b6b","--mute":"#6a7bb0","--brand":"#2f6fdb","--on-brand":"#ffffff","--gold":"#ffd23f","--on-gold":"#3a2f00"}}
 };
+// hiasan: g = latar gradien, e = ikon hiasan pada preview
+const EXTRA={classic:{e:"👑",g:"linear-gradient(160deg,#134a2a 0%,#0b1f14 55%,#06120b 100%)"},minimal:{e:"✨",g:""},professional:{e:"🔥",g:"radial-gradient(circle at 100% 0%,rgba(240,120,39,.28),transparent 45%)"},gold:{e:"⭐",g:"radial-gradient(circle at 0% 0%,rgba(212,175,55,.28),transparent 50%)"},blue:{e:"🌊",g:"linear-gradient(160deg,#cfe3fb,#eef4fb 50%)"},purple:{e:"💎",g:"linear-gradient(160deg,#3b1d5e,#1a1024 55%)"},emerald:{e:"🍃",g:"linear-gradient(160deg,#c9f5e0,#f3f6f5 55%)"},midnight:{e:"🌙",g:"radial-gradient(circle at 100% 0%,rgba(57,255,20,.14),transparent 45%),radial-gradient(circle at 0% 100%,rgba(80,60,255,.16),transparent 45%)"},coral:{e:"🌅",g:"linear-gradient(160deg,#ffd1d6,#ffe4e6 50%,#ffe9d6)"},anime:{e:"🌸",g:"linear-gradient(160deg,#ffd1e8,#ffe3f1 50%,#e6ddff)"},ocean:{e:"🌊",g:"linear-gradient(170deg,#0a6fa8,#052b45 60%,#031a2b)"},manga:{e:"💥",g:""},notebook:{e:"✏️",g:""}};
+Object.keys(EXTRA).forEach(k=>Object.assign(THEMES[k],EXTRA[k]));
 function loadUI(){try{const x=JSON.parse(ls.get(UIK)||"{}");return {...UIDEF,...x,sty:{...UIDEF.sty,...(x.sty||{})},ov:{...UIDEF.ov,...(x.ov||{})},sh:{...UIDEF.sh,...(x.sh||{})},rep:{...UIDEF.rep,...(x.rep||{})}}}catch(e){return JSON.parse(JSON.stringify(UIDEF))}}
 let UI=loadUI(),uiUnsubs=[],cloudPin="",cloudLoaded=false;
 // Rupa peribadi: tema, gaya & warna sendiri disimpan pada telefon ini sahaja. Jika belum pilih, guna lalai kedai (UI.sh).
@@ -869,15 +953,15 @@ function applyUI(){
   const O=UI.ov||{},ovAny=["bg","card","ink","brand","gold"].some(k=>okHex(O[k]));rc.toggle("theme-on",!!T||ovAny);rc.toggle("theme-dark",okHex(O.bg)?lum(O.bg)<.35:!!(T&&T.d));if(T)document.documentElement.setAttribute("data-th",UI.theme);else document.documentElement.removeAttribute("data-th");
   if(T){
     // Tema siap pakai: hanya override paparan; UI.brand / UI.gold / wallpaper kekal tersimpan
-    Object.keys(T.v).forEach(k=>r.setProperty(k,T.v[k]));
+    Object.keys(T.v).forEach(k=>r.setProperty(k,T.v[k]));r.setProperty("--bgimg",T.g||"none");
   }else{
-    ["--bg","--card","--line","--ink","--mute"].forEach(k=>r.removeProperty(k));
+    ["--bg","--card","--line","--ink","--mute","--bgimg"].forEach(k=>r.removeProperty(k));
     [["brand","--brand","--on-brand"],["gold","--gold","--on-gold"]].forEach(([k,v,o])=>{
       if(okHex(UI[k])){r.setProperty(v,UI[k]);r.setProperty(o,onC(UI[k]))}else{r.removeProperty(v);r.removeProperty(o)}
     });
   }
   // Warna pilihan sendiri: mengatasi warna tema, bentuk tema kekal
-  if(okHex(O.bg))r.setProperty("--bg",O.bg);
+  if(okHex(O.bg)){r.setProperty("--bg",O.bg);r.setProperty("--bgimg","none")}
   if(okHex(O.card))r.setProperty("--card",O.card);
   if(okHex(O.ink)){r.setProperty("--ink",O.ink);r.setProperty("--mute","color-mix(in srgb,"+O.ink+" 65%,transparent)")}
   if(okHex(O.bg)||okHex(O.card)||okHex(O.ink))r.setProperty("--line","color-mix(in srgb,var(--ink) 16%,var(--card))");
@@ -896,17 +980,18 @@ function applyStyle(){
   rc.toggle("s-grid",S.layout==="grid");
   rc.toggle("s-compact",S.dens==="compact");rc.toggle("s-comfy",S.dens==="comfy");
   rc.toggle("s-fs",S.font==="s");rc.toggle("s-fl",S.font==="l");
-  rc.toggle("s-tabs",!!S.tabs);rc.toggle("s-glass",!!S.glass);
+  rc.toggle("s-tabs",!!S.tabs);rc.toggle("s-glass",!!S.glass);rc.toggle("s-icons",!!S.icons);rc.toggle("s-gloss",!!S.gloss);rc.toggle("s-qbtn",!!S.qbtn);
 }
+let PEND=null;
 function markTheme(){
-  const box=$("themelist");if(!box)return;
-  const sw=c=>c.map(x=>`<span style="background:${x}"></span>`).join("");
-  const own=[okHex(UI.brand)?UI.brand:"#1f3a2b",okHex(UI.gold)?UI.gold:"#f2b705"];
-  let h=`<button class="thm${THEMES[UI.theme]?"":" on"}" data-th=""><div class="sw">${sw(own)}</div>Warna kedai${THEMES[UI.theme]?"":" ✓"}<small>Lalai / warna admin</small></button>`;
-  Object.keys(THEMES).forEach(k=>{
-    const T=THEMES[k],v=T.v,on=UI.theme===k;
-    h+=`<button class="thm${on?" on":""}" data-th="${k}"><div class="sw">${sw([v["--bg"],v["--card"],v["--brand"],v["--gold"],v["--ink"]])}</div>${T.n}${on?" ✓":""}<small>${T.t}</small></button>`;
-  });
+  const ct=$("curtheme");if(ct)ct.textContent=THEMES[UI.theme]?THEMES[UI.theme].n:"Warna kedai";
+  const box=$("themegrid");if(!box)return;
+  const sel=PEND===null?UI.theme:PEND;
+  const card=(k,title,sub,v,g,e,on)=>`<button class="tc${on?" on":""}" data-th="${k}"><div class="mp" style="background-color:${v["--bg"]};background-image:${g||"none"};color:${v["--ink"]}"><div class="mph" style="background:${v["--brand"]};color:${v["--on-brand"]}"><b>Gigitz Jualan</b><span>${e||"⚙"}</span></div><div class="mpt">${["Hari ini","Pesanan","Bulan","Stock"].map((x,j)=>`<i style="background:${j?"rgba(128,128,128,.3)":v["--gold"]};color:${j?v["--ink"]:v["--on-gold"]}">${x}</i>`).join("")}</div><div class="mpg" style="background:${v["--gold"]};color:${v["--on-gold"]}"><small>Jualan Hari Ini</small><b>RM128.50</b><small>12 unit</small></div><div class="mpr" style="background:${v["--card"]};color:${v["--ink"]}"><p><span>Ayam Mini</span><span>RM2 &nbsp; 2</span></p><p><span>Ayam Besar</span><span>RM10 &nbsp; 1</span></p><p><span>Sosej Cheese</span><span>RM5 &nbsp; 1</span></p></div></div><div class="tcl"><span class="rd">${on?"✓":""}</span><div><b>${title}</b><small>${sub}</small></div></div></button>`;
+  let h="";
+  Object.keys(THEMES).forEach((k,i)=>{const T=THEMES[k];h+=card(k,(i+1)+". "+T.n,T.t,T.v,T.g,T.e,sel===k)});
+  const bb=okHex(UI.brand)?UI.brand:"#1f3a2b",gg=okHex(UI.gold)?UI.gold:"#f2b705";
+  h+=card("","Warna kedai","Lalai / warna admin",{"--bg":"#f4f5f1","--card":"#ffffff","--ink":"#1b2a21","--brand":bb,"--on-brand":onC(bb),"--gold":gg,"--on-gold":onC(gg)},"","🏠",sel==="");
   box.innerHTML=h;
 }
 // terima perubahan daripada Firebase (semua telefon)
@@ -969,14 +1054,15 @@ $("presets").onclick=e=>{
   const b=e.target.closest("button");if(!b||!isAdmin())return;
   const p=PRESETS[+b.dataset.pre];UI.brand=p[1];UI.gold=p[2];UI.theme="";savePersonal();fillSet();pushUI("ui");
 };
-$("themelist").onclick=e=>{
-  const b=e.target.closest("button");if(!b||b.dataset.th===undefined)return;
-  // Pilih tema, atau "Warna saya" untuk kembali ke warna asal/tersuai (UI.brand/UI.gold tidak disentuh)
-  UI.theme=THEMES[b.dataset.th]?b.dataset.th:"";savePersonal();fillSet();
-};
+$("openthemes").onclick=()=>{PEND=UI.theme;markTheme();$("themepage").classList.remove("hide");$("themepage").scrollTop=0};
+$("tpback").onclick=()=>{PEND=null;$("themepage").classList.add("hide");markTheme()};
+$("tpsave").onclick=()=>{if(PEND!==null){UI.theme=THEMES[PEND]?PEND:"";PEND=null;savePersonal();fillSet()}$("themepage").classList.add("hide");markTheme()};
+$("themegrid").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.th===undefined)return;PEND=THEMES[b.dataset.th]?b.dataset.th:"";const y=$("themepage").scrollTop;markTheme();$("themepage").scrollTop=y};
 document.querySelectorAll("[data-sty]").forEach(el=>{el.onchange=()=>{UI.sty[el.dataset.sty]=el.type==="checkbox"?el.checked:el.value;savePersonal()}});
 document.querySelectorAll("[data-ov]").forEach(el=>{el.oninput=()=>{UI.ov[el.dataset.ov]=el.value;savePersonal()}});
 $("ovreset").onclick=()=>{UI.ov={...UIDEF.ov};savePersonal();fillSet()};
+$("glossset").onclick=()=>{UI.sty.icons=true;UI.sty.gloss=true;UI.sty.qbtn=true;savePersonal();fillSet()};
+$("qorder").onclick=()=>{tab(3);try{$("nm").focus()}catch(e){}};
 $("mereset").onclick=()=>{ls.del(MEK);ME=null;applyPersonal();cacheUI();applyUI();fillSet()};
 $("mkdef").onclick=()=>{if(!isAdmin())return;UI.sh={theme:UI.theme,sty:{...UI.sty},ov:{...UI.ov}};cacheUI();pushUI("ui");alert("Rupa awak dijadikan lalai untuk telefon yang belum pilih rupa sendiri.")};
 $("cbrand").oninput=e=>{if(!isAdmin())return;UI.brand=e.target.value;UI.theme="";savePersonal();pushUI("ui")};
