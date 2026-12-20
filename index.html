@@ -299,6 +299,43 @@ html.s-fl .stockbalance{font-size:28px}
 html.s-tabs body{padding-bottom:100px}
 html.s-tabs .tabs{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--brand);color:var(--on-brand);z-index:7;border-radius:16px 16px 0 0}
 html.s-glass .row,html.s-glass .day,html.s-glass .oc,html.s-glass .stockform,html.s-glass .stockcard,html.s-glass .date input,html.s-glass .date button,html.s-glass .nw input{background:var(--card);background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* ===== PESANAN: paparan dibesarkan untuk telefon Android (CSS sahaja, tiada perubahan fungsi) ===== */
+#v3 .nw{gap:10px;margin-bottom:16px}
+#v3 .nw input{padding:16px 14px;font-size:18px;min-height:56px;border-radius:14px}
+#v3 .nw button{padding:0 20px;font-size:17px;min-height:56px;border-radius:14px;white-space:nowrap}
+#v3 #omsg{font-size:16px;line-height:1.4}
+#v3 .oc{margin-bottom:20px;border-radius:18px;border-width:2px}
+#v3 .oh{padding:18px 16px}
+#v3 .oh b{font-size:clamp(20px,5.6vw,26px);line-height:1.25;gap:12px;align-items:baseline}
+#v3 .oh b span:first-child{min-width:0;overflow-wrap:anywhere}
+#v3 .oh b span:last-child{font-size:clamp(22px,6.4vw,29px);font-weight:800;white-space:nowrap;flex:none}
+#v3 .oh small{font-size:clamp(15px,4.2vw,18px);line-height:1.45;margin-top:8px}
+#v3 .ob{padding:14px 14px 16px;border-top:1px solid var(--line)}
+#v3 .ob .row{padding:14px 12px;gap:12px;margin-bottom:10px;border-radius:16px}
+#v3 .ob .row .n span{font-size:clamp(18px,5vw,22px);line-height:1.25}
+#v3 .ob .row .n em{font-size:clamp(15px,4.2vw,18px);display:block;margin-top:3px}
+#v3 .ob .row button{width:clamp(52px,14.5vw,64px);height:clamp(52px,14.5vw,64px);font-size:34px;line-height:1;border-radius:14px;flex:none;padding:0}
+#v3 .ob .row .c{width:clamp(38px,10.5vw,50px);font-size:clamp(26px,7.5vw,32px);flex:none}
+#v3 .acts{gap:10px;margin-top:14px}
+#v3 .acts button{min-height:58px;padding:14px 10px;font-size:clamp(16px,4.6vw,19px);border-radius:14px;line-height:1.25}
+#v3 .acts .fin{flex:1.5}
+#v3 #oall{min-height:56px;font-size:clamp(15px,4.2vw,17px);margin-top:12px;border-radius:14px}
+#v3 .sub{font-size:clamp(16px,4.6vw,19px);margin:26px 0 10px}
+#v3 #dnote{font-size:15px!important;line-height:1.45}
+#dlist .acts{flex-wrap:wrap}
+#dlist .acts button{flex:1 1 150px}
+#dlist .ob{border-top:0;padding:0 14px 16px}
+html.s-icons #v3 .av{width:46px;height:46px;font-size:26px}
+@media(max-width:360px){#v3 .ob .row{gap:8px;padding:12px 8px}#v3 .nw button{padding:0 14px}}
+
+/* ===== Tab PESANAN ditonjolkan: besar di atas, Hari ini / Bulan / Stock di bawahnya ===== */
+.tabs{flex-wrap:wrap}
+.tabs #t1,.tabs #t2,.tabs #t4{flex:1 1 0;min-width:0}
+.tabs #t3{order:-1;flex:1 1 100%;padding:16px 10px;font-size:clamp(20px,6vw,26px);border-radius:16px;background:rgba(255,255,255,.14);color:inherit;border:3px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.35);letter-spacing:.02em}
+.tabs #t3::before{content:"🛒 "}
+.tabs #t3.on{background:var(--gold);color:var(--on-gold);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.4)}
+html.s-tabs body{padding-bottom:150px}
 </style>
 </head>
 <body>
@@ -750,7 +787,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v24 · Offline, akan sync nanti":"v24 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v26 · Offline, akan sync nanti":"v26 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
@@ -1101,22 +1138,4 @@ $("admlogin").onclick=async()=>{
       if(!pinOk(p)){alert("PIN mesti 4 hingga 8 nombor.");return}
       const h=await sha(p.trim());cloudPin=h;ls.set(ADK,h);
       const rep={...UI.rep};delete rep.logo2;
-      setDoc(sdoc("ui"),{pinHash:h,brand:UI.brand,gold:UI.gold,theme:UI.sh.theme||"",sty:UI.sh.sty,ov:UI.sh.ov,wpo:UI.wpo,rep,updatedAt:Date.now()},{merge:true}).catch(bad);
-      if(UI.logo||UI.rep.logo2)pushUI("logos");
-      if(UI.wp)pushUI("wp");
-    }else{
-      const p=prompt("Masukkan PIN admin:");if(p===null)return;
-      const h=await sha(p.trim());
-      if(h!==cloudPin){alert("PIN salah.");return}
-      ls.set(ADK,h);
-    }
-  }
-  showSettings();
-};
-$("sclose").onclick=()=>$("settings").classList.add("hide");
-applyUI();
-connect();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script>
-</body>
-</html>
+      setDoc(sdoc("ui"),{pinHash:h,brand:UI.brand,gold:UI.gold,theme:UI.sh.theme||"",sty:UI.sh.st
