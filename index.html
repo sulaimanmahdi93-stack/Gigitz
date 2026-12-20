@@ -1116,6 +1116,7 @@ $("admlogin").onclick=async()=>{
 $("sclose").onclick=()=>$("settings").classList.add("hide");
 applyUI();
 connect();
+tab(3);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
