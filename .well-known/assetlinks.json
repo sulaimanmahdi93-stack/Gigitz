@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "my.gigitz.jualan",
+        "sha256_cert_fingerprints": ["C1:65:C2:21:5C:7B:8C:B8:DC:B2:CC:AA:64:ED:CE:9B:BB:55:FB:71:66:37:18:46:2C:6A:73:07:1A:D5:08:E0"]
+      }
+    }]
