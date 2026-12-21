@@ -491,7 +491,7 @@ const myToday=()=>new Date(Date.now()+288e5).toISOString().slice(0,10);
 const Z=()=>P.map(()=>0);
 const qs=o=>P.map((_,i)=>Math.max(0,o["p"+i]||0));
 const sum=a=>({u:a.reduce((s,n)=>s+n,0),r:a.reduce((s,n,i)=>s+n*P[i][1],0)});
-let cur=myToday(),code=ls.get(KC),D={},OO={},OM={},unsub=null,uo=null,inMonth=false,act=null,cancelId=null,clrId=null,allArm=false;
+let cur=myToday(),code=ls.get(KC),D={},OO={},OM={},unsub=null,uo=null,inMonth=false,act=new Set(),cancelId=null,clrId=null,allArm=false;
 let daysLoaded=false;
 let stockItems={},stockUnsub=null,moves={},movesUnsub=null,editingStock=null,LK=null,lkUnsub=null;
 const ref=d=>doc(db,"shops",code,"days",d);
@@ -550,15 +550,15 @@ function renderMonth(){
 const tm=ms=>ms?new Date(ms).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur",day:"2-digit",month:"2-digit",year:"numeric",hour:"numeric",minute:"2-digit"}):"";
 const dur=(a,b)=>{if(!a||!b||b<a)return "";const m=Math.round((b-a)/60000);return m<60?m+" min":Math.floor(m/60)+" j "+(m%60)+" min"};
 function renderOrders(){
-  const open=Object.values(OO).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const open=Object.values(OO).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   $("olist").innerHTML=open.length?open.map(o=>{
-    const a=qs(o),t=sum(a),on=act===o.id;
+    const a=qs(o),t=sum(a),on=act.has(o.id);
     let h=`<div class="oc"><button class="oh" data-h="${o.id}"><b><span>${esc(o.name)}</span><span>RM${t.r}</span></b><small>${esc(lbl(o))}</small>${o.createdAt?`<small style="display:block">Dibuka ${tm(o.createdAt)}</small>`:""}</button>`;
     if(on){h+='<div class="ob">'+P.map((p,i)=>({p,i})).filter(x=>x.p[2]!==false).map(({p,i})=>`<div class="row"><span class="av">${emo(p[0])}</span><div class="n"><span>${esc(p[0])}</span><em>RM${p[1]}</em></div><button class="minus" data-o="${o.id}" data-i="${i}" data-s="-1">−</button><div class="c">${a[i]}</div><button class="plus" data-o="${o.id}" data-i="${i}" data-s="1">+</button></div>`).join("")+`<div class="acts"><button class="can" data-z="${o.id}">${clrId===o.id?"Tekan lagi":"Kosongkan item"}</button></div><div class="acts"><button class="can" data-c="${o.id}">${cancelId===o.id?"Tekan lagi":"Batal"}</button><button class="fin" data-f="${o.id}">Selesai · RM${t.r}</button></div></div>`}
     return h+"</div>"}).join(""):'<div class="empty">Tiada pesanan dibuka.</div>';
   $("oall").classList.toggle("hide",!open.length);
   $("oall").textContent=allArm?"Tekan lagi untuk padam "+open.length+" pesanan":"Padam semua pesanan belum siap ("+open.length+")";
-  const td=todayIso(),dn=doneOn(td).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
+  const td=todayIso(),dn=doneOn(td).sort((a,b)=>(b.doneAt||b.createdAt||0)-(a.doneAt||a.createdAt||0));
   const ig=o=>!(o.src==="orders"||!D[td]);
   $("dsub").textContent=dn.length?`Siap hari ini (${dn.length}) · RM${dn.reduce((s,o)=>s+sum(qs(o)).r,0)}`:"";
   $("dnote").textContent=dn.some(ig)?"Pesanan bertanda * belum masuk jumlah Hari ini kerana tarikh ini sudah ada rekod lama. Tekan Kosongkan hari ini (tab Hari ini) untuk guna pesanan.":"";
@@ -764,7 +764,7 @@ function connect(){
   unsub=onSnapshot(collection(db,"shops",code,"days"),s=>{
     D={};daysLoaded=true;
     s.forEach(x=>{const v=x.data();D[x.id]=Array.from({length:40},(_,i)=>Math.max(0,v["p"+i]||0))});
-    $("st").textContent=s.metadata.fromCache?"v24 · Offline, akan sync nanti":"v24 · Tersambung";
+    $("st").textContent=s.metadata.fromCache?"v25 · Offline, akan sync nanti":"v25 · Tersambung";
     refresh();
   },e=>{$("st").textContent="Ralat: "+(e.code||"sambungan")});
   uo=onSnapshot(query(collection(db,"shops",code,"orders"),where("status","==","open")),s=>{OO={};s.forEach(x=>{OO[x.id]={id:x.id,...x.data()}});renderOrders()},bad);
@@ -781,12 +781,12 @@ $("nb").onclick=()=>{
   const name=$("nm").value.trim()||"Pelanggan "+(n<=26?String.fromCharCode(64+n):n);
   const r=doc(collection(db,"shops",code,"orders"));
   const o={name,status:"open",date:td,createdAt:Date.now()};P.forEach((_,i)=>{o["p"+i]=0});
-  setDoc(r,o).catch(bad);act=r.id;$("nm").value="";
+  setDoc(r,o).catch(bad);act.add(r.id);$("nm").value="";
 };
 $("olist").onclick=e=>{
   const b=e.target.closest("button");if(!b||!code)return;
   const d=b.dataset;
-  if(d.h){act=act===d.h?null:d.h;cancelId=null;clrId=null;renderOrders();return}
+  if(d.h){act.has(d.h)?act.delete(d.h):act.add(d.h);cancelId=null;clrId=null;renderOrders();return}
   if(d.i!==undefined){const o=OO[d.o];if(!o)return;const i=+d.i,s=+d.s;if(s<0&&(o["p"+i]||0)<=0)return;setDoc(oref(d.o),{["p"+i]:increment(s)},{merge:true}).catch(bad);return}
   if(d.z){
     if(clrId!==d.z){clrId=d.z;renderOrders();setTimeout(()=>{if(clrId===d.z){clrId=null;renderOrders()}},3000);return}
@@ -794,19 +794,19 @@ $("olist").onclick=e=>{
   }
   if(d.c){
     if(cancelId!==d.c){cancelId=d.c;renderOrders();setTimeout(()=>{if(cancelId===d.c){cancelId=null;renderOrders()}},3000);return}
-    cancelId=null;if(act===d.c)act=null;deleteDoc(oref(d.c)).catch(bad);return
+    cancelId=null;act.delete(d.c);deleteDoc(oref(d.c)).catch(bad);return
   }
   if(d.f){
     const o=OO[d.f];if(!o)return;
     if(!sum(qs(o)).u){$("omsg").textContent="Pesanan kosong. Tambah item dulu.";setTimeout(()=>{$("omsg").textContent=""},3000);return}
     setDoc(oref(d.f),{status:"done",doneAt:Date.now(),doneDate:todayIso(),date:todayIso(),src:"orders"},{merge:true}).catch(bad);
-    if(act===d.f)act=null;
+    act.delete(d.f);
   }
 };
 $("oall").onclick=()=>{
   if(!code)return;
   if(!allArm){allArm=true;renderOrders();setTimeout(()=>{if(allArm){allArm=false;renderOrders()}},3000);return}
-  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit().catch(bad);act=null;renderOrders();
+  allArm=false;const w=writeBatch(db);Object.keys(OO).forEach(id=>w.delete(oref(id)));w.commit().catch(bad);act.clear();renderOrders();
 };
 $("dlist").onclick=e=>{
   const b=e.target.closest("button");if(!b||!code)return;
@@ -820,7 +820,7 @@ $("dlist").onclick=e=>{
       if(Object.keys(dec).length)w.set(ref(dd),dec,{merge:true});
     }
     w.delete(oref(id));
-    w.commit().then(()=>{if(act===id)act=null;refresh()}).catch(bad);
+    w.commit().then(()=>{act.delete(id);refresh()}).catch(bad);
     return;
   }
   if(!b.dataset.r)return;
@@ -831,7 +831,7 @@ $("dlist").onclick=e=>{
     const dd=o.doneDate||o.date;
     if(D[dd]){const dec={};qs(o).forEach((n,i)=>{if(n)dec["p"+i]=increment(-n)});if(Object.keys(dec).length)w.set(ref(dd),dec,{merge:true})}
   }
-  w.commit().catch(bad);act=o.id;
+  w.commit().catch(bad);act.add(o.id);
 };
 $("chg").onclick=()=>{ls.del(KC);code=null;$("kod").value="";connect()};
 $("list").onclick=e=>{
